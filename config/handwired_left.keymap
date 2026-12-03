@@ -167,6 +167,13 @@
         combo_oe         { timeout-ms = <45>; key-positions = <9 21>;  bindings = <&kp SEMI>; layers = <0>; };     // O + L
         combo_ss         { timeout-ms = <45>; key-positions = <2 14>;  bindings = <&kp MINUS>; layers = <0>; };    // W + S
 
+        /* ── Zusätzliche Shift-Combos ──────────────────────────────── */
+        combo_shift_a { timeout-ms = <35>; key-positions = <13>; bindings = <&kp LS(A)>; layers = <0>; }; // Beispiel oder direkt auf Home-Row
+        
+        /* Wenn du z.B. bestimmte rechte/linke Shift-Kombinationen für Buchstaben brauchst: */
+        combo_shift_left  { timeout-ms = <35>; key-positions = <36 38>; bindings = <&kp LSHFT>; layers = <0>; };
+        combo_shift_right { timeout-ms = <35>; key-positions = <39 41>; bindings = <&kp RSHFT>; layers = <0>; };
+
         combo_del_last_word {
             timeout-ms = <45>;
             key-positions = <36 41>;
@@ -227,7 +234,7 @@
 /* pos                             36                 37                38                 39       40                 41                                                   */
 
    &trans   &kp Q    &kp W              &kp E              &kp R             &kp T              &kp Y       &kp U              &kp I                 &kp O               &kp P               &trans
-   &trans   &hrm_left LSHIFT A &kp S    &kp D              &kp F             &kp G              &kp H       &kp J              &kp K                 &kp L               &hrm_right RSHIFT LS(NON_US_HASH) &trans
+   &trans   &kp A    &kp S              &kp D              &kp F             &kp G              &kp H       &kp J              &kp K                 &kp L               &kp LS(NON_US_HASH) &trans
    &none    &kp Z    &hrm_safe LCTRL X  &hrm_safe LALT C   &kp V             &kp B              &kp N       &kp M              &hrm_safe RALT COMMA  &hrm_safe RCTRL DOT &kp DEL             &kp LCTRL
                                         &kp C_PP           &lt 1 ESC         &lt 2 TAB          &lt_enter 2 RET &lt_hp 1 SPACE  &kp BSPC
             >;
