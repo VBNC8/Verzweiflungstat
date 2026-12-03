@@ -14,8 +14,7 @@ layers:
   - I
   - O
   - P
-  - t: A
-    h: LSHIFT
+  - Sft+A
   - S
   - D
   - F
@@ -24,8 +23,7 @@ layers:
   - J
   - K
   - L
-  - t: ''''
-    h: RSHIFT
+  - ''''
   - Z
   - t: X
     h: LCTRL
@@ -335,6 +333,18 @@ combos:
   - 1
   - 11
   k: ß
+  l:
+  - default
+- p:
+  - 30
+  - 32
+  k: LSHFT
+  l:
+  - default
+- p:
+  - 33
+  - 35
+  k: RSHFT
   l:
   - default
 - p:
