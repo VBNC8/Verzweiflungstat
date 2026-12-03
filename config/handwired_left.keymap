@@ -152,8 +152,6 @@
 
         /* Systematische HRM-Combos (35ms) auf Tasten mit Modifikatoren */
         combo_caps_word  { timeout-ms = <35>; key-positions = <16 19>; bindings = <&caps_wrd>; layers = <0>; };    // F + J
-        combo_quote      { timeout-ms = <35>; key-positions = <15 16>; bindings = <&kp LS(N2)>; layers = <0 1>; }; // D + F
-        combo_question   { timeout-ms = <35>; key-positions = <19 20>; bindings = <&kp LS(MINUS)>; layers = <0 1>; }; // J + K
         combo_ue         { timeout-ms = <35>; key-positions = <7 19>;  bindings = <&kp LBKT>; layers = <0>; };     // U + J
 
         /* Unkritische Combos (45-50ms) */
@@ -167,12 +165,14 @@
         combo_oe         { timeout-ms = <45>; key-positions = <9 21>;  bindings = <&kp SEMI>; layers = <0>; };     // O + L
         combo_ss         { timeout-ms = <45>; key-positions = <2 14>;  bindings = <&kp MINUS>; layers = <0>; };    // W + S
 
-        /* ── Zusätzliche Shift-Combos ──────────────────────────────── */
-        combo_shift_a { timeout-ms = <35>; key-positions = <13>; bindings = <&kp LS(A)>; layers = <0>; }; // Beispiel oder direkt auf Home-Row
-        
-        /* Wenn du z.B. bestimmte rechte/linke Shift-Kombinationen für Buchstaben brauchst: */
-        combo_shift_left  { timeout-ms = <35>; key-positions = <36 38>; bindings = <&kp LSHFT>; layers = <0>; };
-        combo_shift_right { timeout-ms = <35>; key-positions = <39 41>; bindings = <&kp RSHFT>; layers = <0>; };
+        /* ── Shift & Caps Word (Home Row) ──────────────────────────── */
+        combo_shift_left  { timeout-ms = <35>; key-positions = <15 16>; bindings = <&kp LSHFT>; layers = <0 1>; }; // D + F
+        combo_shift_right { timeout-ms = <35>; key-positions = <19 20>; bindings = <&kp RSHFT>; layers = <0 1>; }; // J + K
+        combo_caps_word   { timeout-ms = <35>; key-positions = <16 19>; bindings = <&caps_wrd>; layers = <0>; };  // F + J
+
+        /* ── Verschobene Satzzeichen (wegen Shift auf D+F / J+K) ───── */
+        combo_quote       { timeout-ms = <35>; key-positions = <4 16>;  bindings = <&kp LS(N2)>; layers = <0 1>; };    // R + F
+        combo_question    { timeout-ms = <35>; key-positions = <8 20>;  bindings = <&kp LS(MINUS)>; layers = <0 1>; }; // I + K
 
         combo_del_last_word {
             timeout-ms = <45>;
