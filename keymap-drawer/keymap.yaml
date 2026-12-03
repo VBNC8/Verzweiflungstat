@@ -14,7 +14,7 @@ layers:
   - I
   - O
   - P
-  - Sft+A
+  - A
   - S
   - D
   - F
@@ -256,20 +256,6 @@ combos:
   l:
   - default
 - p:
-  - 12
-  - 13
-  k: '"'
-  l:
-  - default
-  - lower
-- p:
-  - 16
-  - 17
-  k: '?'
-  l:
-  - default
-  - lower
-- p:
   - 6
   - 16
   k: Ü
@@ -336,17 +322,41 @@ combos:
   l:
   - default
 - p:
-  - 30
-  - 32
+  - 12
+  - 13
   k: LSHFT
   l:
   - default
+  - lower
 - p:
-  - 33
-  - 35
+  - 16
+  - 17
   k: RSHFT
   l:
   - default
+  - lower
+- p:
+  - 13
+  - 16
+  k: 'CAPS
+
+    WORD'
+  l:
+  - default
+- p:
+  - 3
+  - 13
+  k: '"'
+  l:
+  - default
+  - lower
+- p:
+  - 7
+  - 17
+  k: '?'
+  l:
+  - default
+  - lower
 - p:
   - 30
   - 35
