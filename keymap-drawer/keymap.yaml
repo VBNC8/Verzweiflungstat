@@ -336,14 +336,6 @@ combos:
   - default
   - lower
 - p:
-  - 13
-  - 16
-  k: 'CAPS
-
-    WORD'
-  l:
-  - default
-- p:
   - 3
   - 13
   k: '"'

@@ -431,22 +431,14 @@ g.layer-adjust g.keypos-35 rect.key { fill: #3a4a8a; }
 <text x="560" y="88" class="combo tap">RSHFT</text>
 </g>
 <g class="combo combopos-13">
-<path d="M364,91 l-149,0" class="combo"/>
-<path d="M364,91 l149,0" class="combo"/>
-<rect rx="6" ry="6" x="350" y="78" width="28" height="26" class="combo"/>
-<text x="364" y="91" class="combo tap">
-<tspan x="364" dy="-0.6em">CAPS</tspan><tspan x="364" dy="1.2em">WORD</tspan>
-</text>
-</g>
-<g class="combo combopos-14">
 <rect rx="6" ry="6" x="182" y="50" width="28" height="26" class="combo"/>
 <text x="196" y="63" class="combo tap">&quot;</text>
 </g>
-<g class="combo combopos-15">
+<g class="combo combopos-14">
 <rect rx="6" ry="6" x="574" y="43" width="28" height="26" class="combo"/>
 <text x="588" y="56" class="combo tap">?</text>
 </g>
-<g class="combo combopos-16">
+<g class="combo combopos-15">
 <path d="M364,205 l-177,0" class="combo"/>
 <path d="M364,205 l177,0" class="combo"/>
 <rect rx="6" ry="6" x="350" y="192" width="28" height="26" class="combo"/>
