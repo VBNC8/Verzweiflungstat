@@ -39,7 +39,7 @@ For the tin tenting weights, first a PLA positive was printed for each side with
 As there is enough space below the board in the tenting wedge, the board is powered by two 500mAh 3.7V 503035 Lipo Polymer Batteries.
 
 
-Hawk-togo
+## Hawk-togo
 
 Simpler Version with leadbox tenting weights and top mounted batteries.
 
