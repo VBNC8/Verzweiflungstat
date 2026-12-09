@@ -2,6 +2,7 @@ Firmware for Hawk handwired hotswap wireless 5x3+3 split mechanical ergo keyboar
 Left Alps RKJXT1F42001 5-way encoder multiswitch.  
 Left 'mechanical' BT-selector switch.
 3D printed upper case half.
+
 3D printed case bottom plate.
 500mAh battery on each half mounted below the case bottom plate.
 Moulded tin tenting weights under each half, total kb weight 1100g for both halves.
@@ -36,3 +37,7 @@ For the tin tenting weights, first a PLA positive was printed for each side with
 
 <img width="1670" height="1028" alt="20260508_232749" src="https://github.com/user-attachments/assets/4c0a40eb-d154-4367-aa4e-ad4a43c904fc" />
 As there is enough space below the board in the tenting wedge, the board is powered by two 500mAh 3.7V 503035 Lipo Polymer Batteries.
+
+Hawk-togo
+Simpler Version with leadbox tenting weights and topmounted batteries
+<img width="1080" height="1698" alt="Hawk-togo" src="https://github.com/user-attachments/assets/7487586e-d6dd-426c-bae0-41df3f8c6177" />
