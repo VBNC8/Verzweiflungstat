@@ -43,6 +43,10 @@ As there is enough space below the board in the tenting wedge, the board is powe
 
 ## Hawk-togo
 
-Simpler Version with leadbox tenting weights and top mounted batteries.
+Simpler Version with leadbox tenting weights and top mounted batteries. 575g each half.
+
+Handwired, direct contact, non-hotswap.
+
+Akko Rosewood w/ SA Jasmin keycaps.
 
 <img width="2340" height="1080" alt="Hawk-togo2" src="https://github.com/user-attachments/assets/710e1c99-5ba5-44b8-8d25-f95eb8930413" />
