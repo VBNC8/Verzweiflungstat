@@ -43,4 +43,4 @@ As there is enough space below the board in the tenting wedge, the board is powe
 
 Simpler Version with leadbox tenting weights and top mounted batteries.
 
-<img width="1080" height="1698" alt="Hawk-togo" src="https://github.com/user-attachments/assets/7487586e-d6dd-426c-bae0-41df3f8c6177" />
+<img width="2340" height="1080" alt="Hawk-togo2" src="https://github.com/user-attachments/assets/710e1c99-5ba5-44b8-8d25-f95eb8930413" />
