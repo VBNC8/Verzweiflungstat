@@ -7,6 +7,8 @@ Left 'mechanical' BT-selector switch.
 500mAh battery on each half mounted below the case bottom plate.
 Moulded tin tenting weights under each half, total kb weight 1100g for both halves.
 
+MMD ink white MX switches and DROP MT3 keycaps
+
 ## Keymap
 ![Keymap](./keymap-drawer/hawk.svg)  
 
