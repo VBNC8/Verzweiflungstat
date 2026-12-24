@@ -59,13 +59,13 @@ class ControllerReviewTest(unittest.TestCase):
                         pad = pads[f"{prefix}{pin:02d}"]
                         self.assertTrue(pad.IsOnLayer(layer))
                         self.assertAlmostEqual(pcbnew.ToMM(pad.GetPosition().x), x, places=4)
-                        bridge_y = y - inward * 1.6 if pin == 10 else y + inward * 1.6
+                        bridge_y = y - inward * 1.6 if pin == 15 else y + inward * 1.6
                         self.assertAlmostEqual(pcbnew.ToMM(pad.GetPosition().y), bridge_y, places=4)
                         self.assertEqual(pad.GetNetname(), PIN_NETS[selected])
                         self.assertFalse(pad.IsOnLayer(pcbnew.F_Paste))
                         self.assertFalse(pad.IsOnLayer(pcbnew.B_Paste))
-        for label, y, net in (("AUX101", ROW_A + 2.54, "ALPS_ENC_A_TBD"),
-                              ("AUX102", ROW_A + 5.08, "ALPS_ENC_B_TBD"),
+        for label, y, net in (("AUX101", ROW_B - 2.54, "ALPS_ENC_A_TBD"),
+                              ("AUX102", ROW_B - 5.08, "ALPS_ENC_B_TBD"),
                               ("AUX107", ROW_A + 7.62, "NANO_P1_07_TBD")):
             pad = pads[label]
             self.assertEqual(pad.GetNetname(), net)

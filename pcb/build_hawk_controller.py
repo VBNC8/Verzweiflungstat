@@ -69,15 +69,15 @@ def main():
             back_pin = 25 - front_pin
             header_hole(footprint, f"H{front_pin:02d}", x, y)
             for side, pin in (("front", front_pin), ("back", back_pin)):
-                bridge_y = y - inward * 1.6 if front_pin == 10 else y + inward * 1.6
+                bridge_y = y - inward * 1.6 if front_pin == 15 else y + inward * 1.6
                 add_pad(footprint, f"{side[0].upper()}{front_pin:02d}",
                         x, bridge_y, 1.0, 1.0, side,
                         connection=pins[pin], paste=False)
 
     extra_x = X_FIRST - 9 * PITCH
     for number, y, name in (
-        ("AUX101", ROW_A + 2.54, "ALPS_ENC_A_TBD"),
-        ("AUX102", ROW_A + 5.08, "ALPS_ENC_B_TBD"),
+        ("AUX101", ROW_B - 2.54, "ALPS_ENC_A_TBD"),
+        ("AUX102", ROW_B - 5.08, "ALPS_ENC_B_TBD"),
         ("AUX107", ROW_A + 7.62, "NANO_P1_07_TBD"),
     ):
         header_hole(footprint, number, extra_x, y, net(board, name))

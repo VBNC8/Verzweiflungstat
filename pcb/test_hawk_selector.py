@@ -25,9 +25,9 @@ class SelectorReviewTest(unittest.TestCase):
         for index, net in enumerate(expected, 1):
             pad = pads[str(index)]
             self.assertEqual(pad.GetNetname(), net)
-            self.assertTrue(pad.IsOnLayer(pcbnew.B_Cu))
-            self.assertFalse(pad.IsOnLayer(pcbnew.F_Cu))
-            self.assertFalse(pad.IsOnLayer(pcbnew.B_Paste))
+            self.assertTrue(pad.IsOnLayer(pcbnew.F_Cu))
+            self.assertFalse(pad.IsOnLayer(pcbnew.B_Cu))
+            self.assertFalse(pad.IsOnLayer(pcbnew.F_Paste))
             self.assertAlmostEqual(pcbnew.ToMM(pad.GetPosition().x), -60.4, places=4)
             self.assertAlmostEqual(pcbnew.ToMM(pad.GetPosition().y), 8.65 + (index - 1) * 2.54, places=4)
             x, y = (pcbnew.ToMM(pad.GetPosition().x), pcbnew.ToMM(pad.GetPosition().y))
@@ -43,8 +43,8 @@ class SelectorReviewTest(unittest.TestCase):
                 self.assertGreaterEqual(math.hypot(x - ax - t * dx, y - ay - t * dy), 1.5)
             self.assertTrue(inside)
         labels = {item.GetText() for item in fp.GraphicalItems()
-                  if isinstance(item, pcbnew.FP_TEXT) and item.IsOnLayer(pcbnew.B_SilkS)
-                  and item.IsMirrored()}
+                  if isinstance(item, pcbnew.FP_TEXT) and item.IsOnLayer(pcbnew.F_SilkS)
+                  and not item.IsMirrored()}
         self.assertEqual(labels, {"GND", "X", "G", "S", "A", "D"})
 
         keymap = (HERE.parent / "config/hawk.keymap").read_text(encoding="utf-8")

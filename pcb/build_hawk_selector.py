@@ -32,10 +32,10 @@ def main():
     footprint.Reference().SetVisible(False)
     footprint.Value().SetVisible(False)
     footprint.SetPosition(vec(PAD_X, FIRST_Y))
-    footprint.SetLayer(pcbnew.B_Cu)
+    footprint.SetLayer(pcbnew.F_Cu)
     for index, (label, net_name) in enumerate(PAD_NETS):
         dy = index * 2.54
-        add_pad(footprint, index + 1, 0, dy, 2, 2, "back",
+        add_pad(footprint, index + 1, 0, dy, 2, 2, "front",
                 connection=nets[net_name], paste=False)
         pad = next(p for p in footprint.Pads() if p.GetNumber() == str(index + 1))
         pad.SetShape(pcbnew.PAD_SHAPE_CIRCLE)
@@ -43,8 +43,7 @@ def main():
         text.SetText(label)
         text.SetTextSize(vec(0.8, 0.8))
         text.SetTextThickness(pcbnew.FromMM(0.12))
-        text.SetLayer(pcbnew.B_SilkS)
-        text.SetMirrored(True)
+        text.SetLayer(pcbnew.F_SilkS)
         text.SetPosition(vec(PAD_X + 2.2, FIRST_Y + dy))
         text.SetLocalCoord()
         footprint.Add(text)

@@ -70,14 +70,15 @@ def main():
     switch = pcbnew.FOOTPRINT(board)
     switch.SetReference("JALPS")
     switch.SetValue("RKJXT1F42001 - orientation TBD")
+    switch.SetLayer(pcbnew.B_Cu)
     switch.Reference().SetVisible(False)
     switch.Value().SetVisible(False)
     switch.SetPosition(vec(x, y))
     for number, (dx, dy, connection) in CONTACTS.items():
-        plated_hole(switch, number, x + dx, y + dy,
+        plated_hole(switch, number, x - dx, y + dy,
                     nets[connection] if connection else None)
     dx, dy, diameter = LOCATING_HOLE
-    add_pad(switch, "", dx, dy, diameter, diameter, "front", drill=diameter)
+    add_pad(switch, "", -dx, dy, diameter, diameter, "front", drill=diameter)
     board.Add(switch)
 
     for index, (contact, first, second) in enumerate(DIODE_PAIRS, 1):
@@ -92,8 +93,11 @@ def main():
         if index == 2:
             px -= 0.4
             py += 0.1
+        elif index == 3:
+            px += 0.3
+            py += 0.5
         footprint.SetPosition(vec(px, py))
-        footprint.SetLayer(pcbnew.B_Cu)
+        footprint.SetLayer(pcbnew.F_Cu)
         for number, dx, dy, connection in ((1, -1, -0.95, first),
                                             (2, -1, 0.95, second),
                                             (3, 1, 0, contact)):
@@ -104,14 +108,14 @@ def main():
                 pad.SetSize(vec(0.9, 0.8))
                 pad.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
                 layers = pcbnew.LSET()
-                for layer in (pcbnew.B_Cu, pcbnew.B_Mask, pcbnew.B_Paste):
+                for layer in (pcbnew.F_Cu, pcbnew.F_Mask, pcbnew.F_Paste):
                     layers.AddLayer(layer)
                 pad.SetLayerSet(layers)
                 pad.SetPosition(vec(px + dx, py + dy))
                 pad.SetLocalCoord()
                 footprint.Add(pad)
             else:
-                add_pad(footprint, number, dx, dy, 0.9, 0.8, "back",
+                add_pad(footprint, number, dx, dy, 0.9, 0.8, "front",
                         connection=nets[connection])
         cathode_mark = pcbnew.FP_SHAPE(footprint)
         cathode_mark.SetShape(pcbnew.SHAPE_T_SEGMENT)
@@ -119,7 +123,7 @@ def main():
         cathode_mark.SetEnd(vec(px + 1.8, py + 0.55))
         cathode_mark.SetLocalCoord()
         cathode_mark.SetWidth(pcbnew.FromMM(0.15))
-        cathode_mark.SetLayer(pcbnew.B_SilkS)
+        cathode_mark.SetLayer(pcbnew.F_SilkS)
         footprint.Add(cathode_mark)
         for offset in ((1.6,) if index == 2 else (-1.6, 1.6)):
             body_mark = pcbnew.FP_SHAPE(footprint)
@@ -128,7 +132,7 @@ def main():
             body_mark.SetEnd(vec(px + 0.7, py + offset))
             body_mark.SetLocalCoord()
             body_mark.SetWidth(pcbnew.FromMM(0.12))
-            body_mark.SetLayer(pcbnew.B_SilkS)
+            body_mark.SetLayer(pcbnew.F_SilkS)
             footprint.Add(body_mark)
         board.Add(footprint)
 

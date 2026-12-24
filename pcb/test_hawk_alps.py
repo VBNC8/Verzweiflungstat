@@ -17,19 +17,23 @@ class AlpsReviewTest(unittest.TestCase):
     def test_combo_diodes_and_encoder(self):
         board = pcbnew.LoadBoard(str(HERE / "hawk-alps-review.kicad_pcb"))
         footprints = {fp.GetReference(): fp for fp in board.GetFootprints()}
+        self.assertEqual(footprints["JALPS"].GetLayer(), pcbnew.B_Cu)
         switch_pads = list(footprints["JALPS"].Pads())
         switch = {int(p.GetNumber()): p for p in switch_pads if p.GetNumber()}
-        for number, (_, _, name) in CONTACTS.items():
-            self.assertEqual(switch[number].GetNetname(), name or "")
-        # Mounting-side drawing: the contact is opposite the lever direction.
         center = footprints["JALPS"].GetPosition()
+        for number, (dx, dy, name) in CONTACTS.items():
+            pad = switch[number]
+            self.assertEqual(pad.GetNetname(), name or "")
+            self.assertAlmostEqual(pcbnew.ToMM(pad.GetPosition().x - center.x), -dx, places=4)
+            self.assertAlmostEqual(pcbnew.ToMM(pad.GetPosition().y - center.y), dy, places=4)
+        # Mounting-side drawing: the contact is opposite the lever direction.
         for number, dx, dy, name in ((1, -1.5, 7.8, "ALPS_UP_TBD"),
                                      (4, 7.8, 1.5, "ALPS_LEFT_TBD"),
                                      (6, 1.5, -7.8, "ALPS_DOWN_TBD"),
                                      (9, -7.8, -1.5, "ALPS_RIGHT_TBD")):
             pad = switch[number]
             self.assertEqual(pad.GetNetname(), name)
-            self.assertAlmostEqual(pcbnew.ToMM(pad.GetPosition().x - center.x), dx, places=4)
+            self.assertAlmostEqual(pcbnew.ToMM(pad.GetPosition().x - center.x), -dx, places=4)
             self.assertAlmostEqual(pcbnew.ToMM(pad.GetPosition().y - center.y), dy, places=4)
         self.assertEqual(switch[5].GetNetname(), "ALPS_ENC_B_TBD")
         self.assertEqual(switch[10].GetNetname(), "ALPS_ENC_A_TBD")
@@ -39,7 +43,7 @@ class AlpsReviewTest(unittest.TestCase):
         self.assertEqual(len(holes), 1)
         hole = holes[0]
         origin = footprints["JALPS"].GetPosition()
-        self.assertAlmostEqual(pcbnew.ToMM(hole.GetPosition().x - origin.x), -3.8, places=4)
+        self.assertAlmostEqual(pcbnew.ToMM(hole.GetPosition().x - origin.x), 3.8, places=4)
         self.assertAlmostEqual(pcbnew.ToMM(hole.GetPosition().y - origin.y), 1.5, places=4)
         self.assertAlmostEqual(pcbnew.ToMM(hole.GetDrillSize().x), 1.2)
         self.assertEqual(hole.GetNetname(), "")
@@ -50,10 +54,10 @@ class AlpsReviewTest(unittest.TestCase):
             fp = footprints[f"DALPS{index}"]
             pads = {int(p.GetNumber()): p for p in fp.Pads()}
             for pad in pads.values():
-                self.assertTrue(pad.IsOnLayer(pcbnew.B_Cu))
-                self.assertFalse(pad.IsOnLayer(pcbnew.F_Cu))
+                self.assertTrue(pad.IsOnLayer(pcbnew.F_Cu))
+                self.assertFalse(pad.IsOnLayer(pcbnew.B_Cu))
             marks = [item for item in fp.GraphicalItems()
-                     if isinstance(item, pcbnew.PCB_SHAPE) and item.IsOnLayer(pcbnew.B_SilkS)]
+                     if isinstance(item, pcbnew.PCB_SHAPE) and item.IsOnLayer(pcbnew.F_SilkS)]
             self.assertEqual(len(marks), 2 if index == 2 else 3)
             cathode_pad = pads[3].GetPosition()
             mark, = (item for item in marks if item.GetStart().x == item.GetEnd().x)

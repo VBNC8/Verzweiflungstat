@@ -52,7 +52,7 @@ def panel(left, top, width, height, bounds, *, underside=False, labels=False):
     oy = (height - (maxy - miny) * scale) / 2
 
     def pt(x, y):
-        return ox + (x - minx) * scale, oy + (y - miny) * scale
+        return ox + (maxx - x) * scale, oy + (y - miny) * scale
 
     def circle(x, y, radius, fill, border):
         px, py = pt(x, y)
@@ -88,7 +88,7 @@ def panel(left, top, width, height, bounds, *, underside=False, labels=False):
         box(POWER, "#c8dcf1", "#55799b")
 
     if args.routing:
-        layer = pcbnew.B_Cu if underside else pcbnew.F_Cu
+        layer = pcbnew.F_Cu if underside else pcbnew.B_Cu
         trace_color = "#9c60bd" if underside else "#c95c46"
         for track in board.GetTracks():
             if isinstance(track, pcbnew.PCB_VIA) or not track.IsOnLayer(layer):
@@ -109,7 +109,7 @@ def panel(left, top, width, height, bounds, *, underside=False, labels=False):
             if pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
                 circle(x, y, mm(pad.GetDrillSize().x) / 2, "#f8fafb", "#839a8d")
                 continue
-            layer = pcbnew.B_Cu if underside else pcbnew.F_Cu
+            layer = pcbnew.F_Cu if underside else pcbnew.B_Cu
             if not pad.IsOnLayer(layer):
                 continue
             if ref.startswith("SW"):
@@ -135,7 +135,7 @@ def panel(left, top, width, height, bounds, *, underside=False, labels=False):
             x, y = mm(pos.x), mm(pos.y)
             box((x - 0.65, y - 1.4, x + 0.65, y + 1.4), "#44444a", "#25252a")
             for mark in footprint.GraphicalItems():
-                if isinstance(mark, pcbnew.PCB_SHAPE) and mark.IsOnLayer(pcbnew.B_SilkS):
+                if isinstance(mark, pcbnew.PCB_SHAPE) and mark.IsOnLayer(pcbnew.F_SilkS):
                     start, end = mark.GetStart(), mark.GetEnd()
                     d.line((pt(mm(start.x), mm(start.y)), pt(mm(end.x), mm(end.y))),
                            fill="#fcfcfc", width=max(2, round(scale * 0.15)))
@@ -153,11 +153,11 @@ def panel(left, top, width, height, bounds, *, underside=False, labels=False):
 
 draw.text((35, 18), "Hawk PCB - experimental routing review" if args.routing
           else "Hawk PCB - current placement review", font=title, fill="#192b3e")
-draw.text((35, 62), "Left assembly only. Underside shown through the PCB in the same orientation as the top.",
+draw.text((35, 62), "LEFT assembly (mirrored from RHS). Underside shown through the PCB, aligned with top.",
           font=body, fill="#43586b")
-draw.text((40, 100), "TOP - red copper" if args.routing
+draw.text((40, 100), "LEFT TOP (B.Cu)" if args.routing
           else "TOP - switch bodies and controller / Alps markers", font=heading, fill="#192b3e")
-draw.text((990, 100), "UNDERSIDE - purple copper" if args.routing
+draw.text((990, 100), "LEFT UNDERSIDE (F.Cu)" if args.routing
           else "UNDERSIDE - sockets, selector pads and diodes", font=heading, fill="#192b3e")
 panel(30, 138, 900, 1080, (-102, 4, -72, 67))
 panel(980, 138, 900, 1080, (-102, 4, -72, 67), underside=True)

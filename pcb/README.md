@@ -29,7 +29,7 @@ session were not recovered.
   controller face would be bridged to the hole. Opposite-face pad pairs have
   mirrored key-signal and provisional power/reset nets; no bridge is
   preconnected or routed. Three
-  additional GPIO holes are for the left-side Alps assembly only. The H10
+  additional GPIO holes are for the left-side Alps assembly only. The H15
   bridge pads are moved outside the header row to clear those holes; their
   solderability is not yet verified.
 - `hawk-alps-review.kicad_pcb` adds a provisional left-only RKJXT1F42001
@@ -44,8 +44,8 @@ session were not recovered.
   provisional placement is in a vertical row between the keys and thumb cluster;
   they are not routed.
 - `hawk-current-review.png` shows the latest board in top and underside
-  placement views. The underside is shown through the board, in the same
-  orientation as the top view.
+  placement views for the left assembly. The underside is shown through the
+  board, in the same orientation as the top view.
 - `hawk-routing-experiment.kicad_pcb` and `hawk-routing-experiment.png` show
   an **incomplete, non-fabrication routing experiment** on that placement.
   The existing key, selector, diode, encoder and ground nets have tracks;
@@ -58,6 +58,16 @@ The same bare board must support both halves: switches, controller and reset on
 the assembled top; sockets, power, diodes, battery and selector connections on
 the assembled underside. The Alps is populated on the left only. The key
 markers do not specify socket orientation or pad locations.
+
+For the current review, the previously displayed F.Cu-up outline is treated as
+the right assembly, as identified by the user. The left assembly is the
+flipped board: its top is B.Cu, and its underside is F.Cu. The Alps contact
+and locating-hole pattern is reflected for that face; the controller's three
+additional GPIO holes are positioned for the left-side controller orientation.
+The diode and selector pads are on F.Cu only and are populated or connected
+only on the left; the right has no Alps, selector, diodes, or center headers.
+The physical switch orientation and controller mounting still require
+confirmation against the actual parts and case.
 
 The previous session's final socket rotations were S: 99 degrees, X: 279
 degrees, ESC: 339 degrees, and TAB: 231.8 degrees in its layout convention.
@@ -151,7 +161,9 @@ The experimental routed board reports 26 generated-footprint library
 warnings and no other categories in KiCad's board-only DRC. This does **not**
 validate missing footprints or netless controller holes. As a limited check,
 simulating each of the two sets of solder bridges individually also reported
-only those 26 warnings. Actual bridge solderability, schematic correctness,
+only those 26 warnings. Freerouting also warned about non-45-degree traces;
+the routing remains an experiment, not a finished production layout.
+Actual bridge solderability, schematic correctness,
 connector polarity, physical fit and both assemblies remain unverified.
 
 To regenerate the reference, install `cadquery-ocp` and `Pillow` in a Python
@@ -174,5 +186,5 @@ result with `python pcb/render_hawk_current.py --routing`. For a new routing
 experiment, `python pcb/export_hawk_routing.py <output-directory>` exports
 the placement with temporary mounting-hole and solder-gap keepouts. The saved
 session was generated offline with Freerouting 2.6.0 using those inputs,
-20 maximum passes, optimization disabled and 0.65 mm edge clearance.
+20 maximum passes and optimization disabled.
 Rerouting is not a substitute for checking the resulting board in KiCad.
