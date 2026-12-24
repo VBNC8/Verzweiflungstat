@@ -35,6 +35,10 @@ session were not recovered.
   so align the single-pin side with that line. These have assigned logical nets
   but **no tracks**. Neither the Alps nor its diodes are populated on the right
   half. The switch's locating pin has a separate 1.2 mm non-plated hole.
+- `hawk-selector-review.kicad_pcb` adds six labeled underside solder pads
+  for wires to the separate left-side Bluetooth/USB selector board. Their
+  provisional placement is near the area indicated for the selector wires;
+  they are not routed.
 
 The same bare board must support both halves: switches, controller and reset on
 the assembled top; sockets, power, diodes, battery and selector connections on
@@ -69,6 +73,13 @@ connected to the controller's extra pads. The two-key center combo is a subset
 of each directional combo; verify ZMK combo priority and 2 ms timing on real
 hardware rather than assuming it will distinguish them reliably.
 
+The selector pads are labeled `GND`, `X`, `G`, `S`, `A`, and `D`; the
+`Hawk-wireless` keymap uses X+G for BT0, X+S for BT1, X+A for BT2 and X+D
+for USB. The selector has its own PCB and diodes. Match wires to their actual
+signals rather than assuming the photographed wire colors, and confirm the
+pad location, soldering access, wire strain relief and case/socket clearance
+before routing or fabrication. No selector is populated on the right half.
+
 The Alps direction mapping follows the manufacturer's mounting-side drawing:
 up/A uses the lower contact, left/B the right contact, down/C the upper
 contact, and right/D the left contact. The 1.2 mm locating hole lies within
@@ -87,7 +98,7 @@ polarity against the chosen parts before assembly.
 
 Socket geometry has only been checked in KiCad, not against physical parts.
 The controller side-select pattern is an unrouted concept, not a verified
-reversible electrical circuit. Reset, power, battery and selector footprints,
+reversible electrical circuit. Reset, power and battery footprints,
 electrical connections and routing still need reconstruction.
 Confirm the shape and component fit on both halves and perform electrical and
 manufacturing checks before ordering.
@@ -100,6 +111,8 @@ validate component fit or the final design.
 The Alps review has 25 generated-footprint library warnings and 91 unconnected
 items; no physical-clearance categories were reported. It is also unrouted;
 component bodies, case and soldering access are not validated by DRC.
+The selector review has 26 generated-footprint library warnings and 97
+unconnected items, with no physical-clearance categories reported.
 
 To regenerate the reference, install `cadquery-ocp` and `Pillow` in a Python
 environment, then run `python pcb/extract_hawk_geometry.py` followed by
@@ -108,7 +121,8 @@ environment, then run `python pcb/extract_hawk_geometry.py` followed by
 to regenerate the mechanical review board. Run `python pcb/build_hawk_sockets.py`
 to add the provisional sockets and `python pcb/build_hawk_controller.py` to add
 the controller review. Run `python pcb/build_hawk_alps.py` to add the Alps
-review and `python -m unittest discover -s pcb -p 'test_hawk*.py'` to check the
+review and `python pcb/build_hawk_selector.py` to add the selector pads.
+Run `python -m unittest discover -s pcb -p 'test_hawk*.py'` to check the
 review geometry and combo nets. The previews can be regenerated with
 `python pcb/render_hawk_placement.py` and `python pcb/render_hawk_sockets.py`
 in an environment with both `pcbnew` and `Pillow`.
