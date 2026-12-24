@@ -20,7 +20,7 @@
  *   Key 14  P1.06  D9   — bot row, col 4  (B)
  *   Key 15  P1.11  D14  — left thumb out  (encoder push / layer)
  *   Key 16  P0.09  D10  — left thumb mid  (ESC / layer)
- *   Key 17  P1.10  D16  — left thumb in   (TAB / layer)
+ *   Key 17  P0.10  D16  — left thumb in   (TAB / layer)
  *
  *   Encoder (rotary, centre bottom pads):
  *     A   P1.01

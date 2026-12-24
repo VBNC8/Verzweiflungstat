@@ -67,6 +67,14 @@ that the selected sockets, the controller and the solder bridges are physically
 accessible and fit together on both faces. Bridging both faces or using a
 wrong pin mapping could damage the controller or battery.
 
+For the proposed common-net reversible wiring, the right firmware GPIO list
+now mirrors each left key row and thumb row. This assumes the right assembly
+uses the corresponding mirrored physical switches; verify the mapping on the
+assembled board. The prior right GPIO assignments did not match the proposed
+left switch nets, so the changed overlay must not be used on hardware wired
+for those prior assignments. The controller footprint still uses placeholder
+net names and does not yet implement these connections.
+
 The Alps diode network follows the `Hawk-wireless` keymap: up = Q+X+B,
 down = Q+Z+B, left/previous = Q+C+B, right/next = Q+V+B and
 center = Q+B. Layer 1 uses the same key combinations with the keymap's

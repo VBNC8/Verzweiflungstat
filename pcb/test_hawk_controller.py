@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check the provisional controller grid and side-select net mapping."""
 
+import re
 import unittest
 from pathlib import Path
 
@@ -13,6 +14,30 @@ HERE = Path(__file__).resolve().parent
 
 
 class ControllerReviewTest(unittest.TestCase):
+    def test_firmware_uses_matching_gpio_for_mirrored_keys(self):
+        gpio_lists = []
+        for side in ("left", "right"):
+            overlay = (HERE.parent / f"config/boards/shields/hawk/hawk_{side}.overlay").read_text(
+                encoding="utf-8"
+            )
+            inputs = overlay.split("input-gpios", 1)[1].split(";", 1)[0]
+            gpios = re.findall(
+                r"<&gpio([01])\s+(\d+)\s+\(GPIO_ACTIVE_LOW\s*\|\s*GPIO_PULL_UP\)>",
+                inputs,
+            )
+            self.assertEqual(len(gpios), 18, side)
+            self.assertEqual(len(set(gpios)), 18, side)
+            gpio_lists.append(gpios)
+
+        left, right = gpio_lists
+        physical_to_right = (4, 3, 2, 1, 0, 9, 8, 7, 6, 5,
+                             14, 13, 12, 11, 10, 17, 16, 15)
+        for index, mirrored in enumerate(physical_to_right):
+            with self.subTest(switch=index + 1):
+                self.assertEqual(left[index], right[mirrored])
+        self.assertNotIn(("1", "1"), left)
+        self.assertNotIn(("1", "2"), left)
+
     def test_header_and_mirrored_select_pads(self):
         board = pcbnew.LoadBoard(str(HERE / "hawk-controller-review.kicad_pcb"))
         controller = next(fp for fp in board.GetFootprints() if fp.GetReference() == "U1")
