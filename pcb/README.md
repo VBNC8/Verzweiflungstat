@@ -28,6 +28,10 @@ session were not recovered.
   illustrated by the user's Hector36 reference. Only the pad on the populated
   controller face would be bridged to the hole. Opposite-face pad pairs have
   mirrored placeholder pin nets; no bridge is preconnected or routed.
+- `hawk-alps-review.kicad_pcb` adds a provisional left-only RKJXT1F42001
+  footprint and nine BAV70 dual diodes on the underside. These have assigned
+  logical nets but **no tracks**. Neither the Alps nor its diodes are populated
+  on the right half.
 
 The same bare board must support both halves: switches, controller and reset on
 the assembled top; sockets, power, diodes, battery and selector connections on
@@ -48,10 +52,31 @@ that the selected sockets, the controller and the solder bridges are physically
 accessible and fit together on both faces. Bridging both faces or using a
 wrong pin mapping could damage the controller or battery.
 
+The Alps diode network follows the `Hawk-wireless` keymap: up = Q+X+B,
+down = Q+Z+B, left/previous = Q+C+B, right/next = Q+V+B and
+center = Q+B. Layer 1 uses the same key combinations with the keymap's
+layer-specific actions. Each input passes through its own diode to the
+corresponding normally-open Alps contact and the contact common is ground.
+The rotary encoder A/B nets are placeholders for P1.01/P1.02 and are not yet
+connected to the controller's extra pads. The two-key center combo is a subset
+of each directional combo; verify ZMK combo priority and 2 ms timing on real
+hardware rather than assuming it will distinguish them reliably.
+
+The Alps geometry and direction-to-contact mapping are preliminary. The
+reference header numbering and hole coordinates were cross-checked against
+Chris Trotter's [RKJXT breakout](https://github.com/christrotter/rkjxt-mini-breakout)
+(the reference design is described as untested; its schematic states CC BY 4.0).
+Its extra pad 11 is explicitly left unconnected and must be identified from
+the manufacturer drawing and physical part. Confirm the switch orientation,
+which physical movement closes each contact, pin 11, mounting and clearance
+with the actual case and part before routing. The diode locations are a review
+grid, not verified clearance from the switch terminals or case. Verify BAV70
+polarity against the chosen parts before assembly.
+
 Socket geometry has only been checked in KiCad, not against physical parts.
 The controller side-select pattern is an unrouted concept, not a verified
-reversible electrical circuit. Alps, reset, power, battery, selector and diode
-footprints, electrical connections and routing still need reconstruction.
+reversible electrical circuit. Reset, power, battery and selector footprints,
+electrical connections and routing still need reconstruction.
 Confirm the shape and component fit on both halves and perform electrical and
 manufacturing checks before ordering.
 
@@ -60,6 +85,9 @@ the socket review; the controller review reports 19 library warnings and 77
 unconnected items. These are deliberately unrouted boards. No
 physical-clearance violations were reported in those checks, which do not
 validate component fit or the final design.
+The Alps review has 29 generated-footprint library warnings and 103 unconnected
+items; no physical-clearance categories were reported. The component bodies,
+case and soldering access are not validated by this DRC.
 
 To regenerate the reference, install `cadquery-ocp` and `Pillow` in a Python
 environment, then run `python pcb/extract_hawk_geometry.py` followed by
@@ -67,7 +95,8 @@ environment, then run `python pcb/extract_hawk_geometry.py` followed by
 `python pcb/build_hawk_placement.py` using KiCad's `pcbnew` Python environment
 to regenerate the mechanical review board. Run `python pcb/build_hawk_sockets.py`
 to add the provisional sockets and `python pcb/build_hawk_controller.py` to add
-the controller review. Run `python pcb/test_hawk_sockets.py` and
-`python pcb/test_hawk_controller.py` to check their geometry. The previews can be regenerated with
+the controller review. Run `python pcb/build_hawk_alps.py` to add the Alps
+review and `python -m unittest discover -s pcb -p 'test_hawk*.py'` to check the
+review geometry and combo nets. The previews can be regenerated with
 `python pcb/render_hawk_placement.py` and `python pcb/render_hawk_sockets.py`
 in an environment with both `pcbnew` and `Pillow`.
