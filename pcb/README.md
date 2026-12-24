@@ -46,6 +46,13 @@ session were not recovered.
 - `hawk-current-review.png` shows the latest board in top and underside
   placement views. The underside is shown through the board, in the same
   orientation as the top view.
+- `hawk-routing-experiment.kicad_pcb` and `hawk-routing-experiment.png` show
+  an **incomplete, non-fabrication routing experiment** on that placement.
+  The existing key, selector, diode, encoder and ground nets have tracks;
+  the controller's 24 header holes are intentionally netless and still need
+  solder bridges. Reset, power and battery footprints and their wiring are
+  missing. This experiment is a layout review, not a finished electrical
+  design.
 
 The same bare board must support both halves: switches, controller and reset on
 the assembled top; sockets, power, diodes, battery and selector connections on
@@ -90,8 +97,8 @@ contacts are not tied together. The manufacturer's output chart confirms that
 PUSH-COM closes for all four directions and center; each direction also closes
 its own PUSH contact.
 The rotary encoder A/B nets are assigned to the proposed P1.01/P1.02 holes;
-P1.07 is reserved and unused. All remain unrouted, as do the diode/key and
-ground paths. The two-key center combo is a subset
+P1.07 is reserved and unused. They remain unrouted in the placement boards;
+the routing experiment adds traces for A/B, diode/key and ground. The two-key center combo is a subset
 of each directional combo; verify ZMK combo priority and 2 ms timing on real
 hardware rather than assuming it will distinguish them reliably.
 
@@ -140,6 +147,12 @@ component bodies, case and soldering access are not validated by DRC.
 The selector review has 26 generated-footprint library warnings and 120
 unconnected items, with no physical-clearance categories reported. This is not
 a passing electrical DRC or proof of component-body and case clearance.
+The experimental routed board reports 26 generated-footprint library
+warnings and no other categories in KiCad's board-only DRC. This does **not**
+validate missing footprints or netless controller holes. As a limited check,
+simulating each of the two sets of solder bridges individually also reported
+only those 26 warnings. Actual bridge solderability, schematic correctness,
+connector polarity, physical fit and both assemblies remain unverified.
 
 To regenerate the reference, install `cadquery-ocp` and `Pillow` in a Python
 environment, then run `python pcb/extract_hawk_geometry.py` followed by
@@ -154,3 +167,12 @@ review geometry and combo nets. Run `python pcb/render_hawk_current.py` to
 regenerate the latest placement preview. The earlier previews can be regenerated with
 `python pcb/render_hawk_placement.py` and `python pcb/render_hawk_sockets.py`
 in an environment with both `pcbnew` and `Pillow`.
+
+The saved `hawk-routing-experiment.ses` is the input for
+`python pcb/import_hawk_routing.py pcb/hawk-routing-experiment.ses`; render the
+result with `python pcb/render_hawk_current.py --routing`. For a new routing
+experiment, `python pcb/export_hawk_routing.py <output-directory>` exports
+the placement with temporary mounting-hole and solder-gap keepouts. The saved
+session was generated offline with Freerouting 2.6.0 using those inputs,
+20 maximum passes, optimization disabled and 0.65 mm edge clearance.
+Rerouting is not a substitute for checking the resulting board in KiCad.

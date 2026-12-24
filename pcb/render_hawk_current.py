@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Render the latest provisional board for a placement review."""
 
+import argparse
 import csv
 import math
 from pathlib import Path
@@ -14,7 +15,11 @@ from hawk_placement_data import ALPS, CONTROLLER, KEYS, POWER, RESET
 
 
 HERE = Path(__file__).resolve().parent
-board = pcbnew.LoadBoard(str(HERE / "hawk-selector-review.kicad_pcb"))
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--routing", action="store_true", help="show the experimental routed board")
+args = parser.parse_args()
+board_file = "hawk-routing-experiment.kicad_pcb" if args.routing else "hawk-selector-review.kicad_pcb"
+board = pcbnew.LoadBoard(str(HERE / board_file))
 if board is None:
     raise ValueError("Cannot load selector review board")
 footprints = {fp.GetReference(): fp for fp in board.GetFootprints()}
@@ -82,6 +87,21 @@ def panel(left, top, width, height, bounds, *, underside=False, labels=False):
     else:
         box(POWER, "#c8dcf1", "#55799b")
 
+    if args.routing:
+        layer = pcbnew.B_Cu if underside else pcbnew.F_Cu
+        trace_color = "#9c60bd" if underside else "#c95c46"
+        for track in board.GetTracks():
+            if isinstance(track, pcbnew.PCB_VIA) or not track.IsOnLayer(layer):
+                continue
+            start, end = track.GetStart(), track.GetEnd()
+            d.line((pt(mm(start.x), mm(start.y)), pt(mm(end.x), mm(end.y))),
+                   fill=trace_color, width=max(2, round(scale * mm(track.GetWidth()))))
+        for track in board.GetTracks():
+            if isinstance(track, pcbnew.PCB_VIA):
+                pos = track.GetPosition()
+                circle(mm(pos.x), mm(pos.y), mm(track.GetWidth()) / 2, "#c7a86d", "#555")
+                circle(mm(pos.x), mm(pos.y), mm(track.GetDrillValue()) / 2, "#f7f8f6", "#777")
+
     for ref, footprint in footprints.items():
         for pad in footprint.Pads():
             pos = pad.GetPosition()
@@ -131,11 +151,14 @@ def panel(left, top, width, height, bounds, *, underside=False, labels=False):
     image.paste(canvas, (left, top))
 
 
-draw.text((35, 18), "Hawk PCB - current placement review", font=title, fill="#192b3e")
+draw.text((35, 18), "Hawk PCB - experimental routing review" if args.routing
+          else "Hawk PCB - current placement review", font=title, fill="#192b3e")
 draw.text((35, 62), "Left assembly only. Underside shown through the PCB in the same orientation as the top.",
           font=body, fill="#43586b")
-draw.text((40, 100), "TOP - switch bodies and controller / Alps markers", font=heading, fill="#192b3e")
-draw.text((990, 100), "UNDERSIDE - sockets, selector pads and diodes", font=heading, fill="#192b3e")
+draw.text((40, 100), "TOP - red copper" if args.routing
+          else "TOP - switch bodies and controller / Alps markers", font=heading, fill="#192b3e")
+draw.text((990, 100), "UNDERSIDE - purple copper" if args.routing
+          else "UNDERSIDE - sockets, selector pads and diodes", font=heading, fill="#192b3e")
 panel(30, 138, 900, 1080, (-102, 4, -72, 67))
 panel(980, 138, 900, 1080, (-102, 4, -72, 67), underside=True)
 draw.text((40, 1235), "UNDERSIDE DETAIL - selector wires", font=heading, fill="#192b3e")
@@ -149,9 +172,12 @@ draw.text((1255, 1365), "Dark: BAV70 diodes; bar = cathode", font=small, fill="#
 draw.text((1255, 1385), "Reset and power: markers only", font=body, fill="#344c60")
 draw.text((1255, 1420), "Battery connector: NOT ADDED", font=heading, fill="#a03627")
 draw.text((1255, 1455), "Two-GND polarity selection: pending", font=body, fill="#a03627")
-draw.text((1255, 1500), "No traces. Not fabrication-ready.", font=heading, fill="#a03627")
+draw.text((1255, 1500), "Experimental traces - NOT FINISHED" if args.routing
+          else "No traces. Not fabrication-ready.", font=heading, fill="#a03627")
 draw.text((1255, 1535), "Body and case clearance not verified.", font=body, fill="#a03627")
-draw.text((40, 1640), "Provisional placement: mounting, fit, wiring, right-half operation and electrical checks remain.",
+draw.text((40, 1640), "Provisional: header bridges, power/reset, battery, case fit and hardware verification remain." if args.routing
+          else "Provisional placement: mounting, fit, wiring, right-half operation and electrical checks remain.",
           font=body, fill="#8b382b")
-image.save(HERE / "hawk-current-review.png")
-print("Created current review image from hawk-selector-review.kicad_pcb")
+output = "hawk-routing-experiment.png" if args.routing else "hawk-current-review.png"
+image.save(HERE / output)
+print(f"Created {output} from {board_file}")
