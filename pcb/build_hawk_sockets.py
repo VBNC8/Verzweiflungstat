@@ -27,7 +27,8 @@ def offset(x, y, angle):
     return x * math.cos(angle) - y * math.sin(angle), -(x * math.sin(angle) + y * math.cos(angle))
 
 
-def add_pad(footprint, number, x, y, width, height, layer, *, angle=0, drill=None, connection=None):
+def add_pad(footprint, number, x, y, width, height, layer, *, angle=0, drill=None, connection=None,
+            paste=True):
     pad = pcbnew.PAD(footprint)
     pad.SetNumber(str(number))
     pad.SetShape(pcbnew.PAD_SHAPE_CIRCLE if drill else pcbnew.PAD_SHAPE_RECT)
@@ -39,9 +40,11 @@ def add_pad(footprint, number, x, y, width, height, layer, *, angle=0, drill=Non
     else:
         pad.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
         layers = pcbnew.LSET()
-        for item in ((pcbnew.F_Cu, pcbnew.F_Mask, pcbnew.F_Paste)
-                     if layer == "front" else (pcbnew.B_Cu, pcbnew.B_Mask, pcbnew.B_Paste)):
+        for item in ((pcbnew.F_Cu, pcbnew.F_Mask) if layer == "front"
+                     else (pcbnew.B_Cu, pcbnew.B_Mask)):
             layers.AddLayer(item)
+        if paste:
+            layers.AddLayer(pcbnew.F_Paste if layer == "front" else pcbnew.B_Paste)
         pad.SetLayerSet(layers)
         pad.SetNet(connection)
     origin = footprint.GetPosition()
