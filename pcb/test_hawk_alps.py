@@ -21,6 +21,16 @@ class AlpsReviewTest(unittest.TestCase):
         switch = {int(p.GetNumber()): p for p in switch_pads if p.GetNumber()}
         for number, (_, _, name) in CONTACTS.items():
             self.assertEqual(switch[number].GetNetname(), name or "")
+        # Mounting-side drawing: the contact is opposite the lever direction.
+        center = footprints["JALPS"].GetPosition()
+        for number, dx, dy, name in ((1, -1.5, 7.8, "ALPS_UP_TBD"),
+                                     (4, 7.8, 1.5, "ALPS_LEFT_TBD"),
+                                     (6, 1.5, -7.8, "ALPS_DOWN_TBD"),
+                                     (9, -7.8, -1.5, "ALPS_RIGHT_TBD")):
+            pad = switch[number]
+            self.assertEqual(pad.GetNetname(), name)
+            self.assertAlmostEqual(pcbnew.ToMM(pad.GetPosition().x - center.x), dx, places=4)
+            self.assertAlmostEqual(pcbnew.ToMM(pad.GetPosition().y - center.y), dy, places=4)
         self.assertEqual(switch[5].GetNetname(), "ALPS_ENC_B_TBD")
         self.assertEqual(switch[10].GetNetname(), "ALPS_ENC_A_TBD")
         self.assertEqual(switch[7].GetNetname(), "GND")

@@ -61,21 +61,26 @@ center = Q+B. Layer 1 uses the same key combinations with the keymap's
 layer-specific actions. Following the user's sketch, Q and B each connect
 through a diode to PUSH, the four other keys each connect through a diode
 to their respective direction contact, and COM connects to ground. Direction
-contacts are not tied together. This relies on PUSH-COM also closing during
-each directional movement; verify the contact behavior on the actual part.
+contacts are not tied together. The manufacturer's output chart confirms that
+PUSH-COM closes for all four directions and center; each direction also closes
+its own PUSH contact.
 The rotary encoder A/B nets are placeholders for P1.01/P1.02 and are not yet
 connected to the controller's extra pads. The two-key center combo is a subset
 of each directional combo; verify ZMK combo priority and 2 ms timing on real
 hardware rather than assuming it will distinguish them reliably.
 
-The Alps geometry and direction-to-contact mapping are preliminary. The
-reference header numbering and hole coordinates were cross-checked against
+The Alps direction mapping follows the manufacturer's mounting-side drawing:
+up/A uses the lower contact, left/B the right contact, down/C the upper
+contact, and right/D the left contact. The 1.2 mm locating hole lies within
+the drawing's 1.1-1.2 mm range. Reference:
+[Alps Alpine RKJXT1F42001](https://tech.alpsalpine.com/e/products/detail/RKJXT1F42001/).
+The reference header numbering and hole coordinates were also cross-checked against
 Chris Trotter's [RKJXT breakout](https://github.com/christrotter/rkjxt-mini-breakout)
 (the reference design is described as untested; its schematic states CC BY 4.0).
 The locating hole matches the 1.2 mm non-plated holes in the repository's
 `gerber/Gerber_Y4.zip` Alps board; the separate reference calls the same
-position pad 11, but it is mechanical here. Confirm the switch orientation,
-which physical movement closes each contact, mounting and clearance
+position pad 11, but it is mechanical here. Confirm the installed switch
+orientation, mounting and clearance
 with the actual case and part before routing. The diode locations are a review
 grid, not verified clearance from the switch terminals or case. Verify BAV70
 polarity against the chosen parts before assembly.
