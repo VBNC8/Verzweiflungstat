@@ -39,6 +39,9 @@ session were not recovered.
   for wires to the separate left-side Bluetooth/USB selector board. Their
   provisional placement is near the area indicated for the selector wires;
   they are not routed.
+- `hawk-current-review.png` shows the latest board in top and underside
+  placement views. The underside is shown through the board, in the same
+  orientation as the top view.
 
 The same bare board must support both halves: switches, controller and reset on
 the assembled top; sockets, power, diodes, battery and selector connections on
@@ -123,6 +126,7 @@ to add the provisional sockets and `python pcb/build_hawk_controller.py` to add
 the controller review. Run `python pcb/build_hawk_alps.py` to add the Alps
 review and `python pcb/build_hawk_selector.py` to add the selector pads.
 Run `python -m unittest discover -s pcb -p 'test_hawk*.py'` to check the
-review geometry and combo nets. The previews can be regenerated with
+review geometry and combo nets. Run `python pcb/render_hawk_current.py` to
+regenerate the latest placement preview. The earlier previews can be regenerated with
 `python pcb/render_hawk_placement.py` and `python pcb/render_hawk_sockets.py`
 in an environment with both `pcbnew` and `Pillow`.
