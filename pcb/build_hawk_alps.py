@@ -30,13 +30,9 @@ CONTACTS = {
 # Each BAV70 has two anodes (1, 2) and a common cathode (3). The
 # pull-up key inputs feed the switch contact through the diodes.
 DIODE_PAIRS = (
-    ("ALPS_UP_TBD", "SW01_SIGNAL_TBD", "SW15_SIGNAL_TBD"),
     ("ALPS_UP_TBD", "SW12_SIGNAL_TBD", None),
-    ("ALPS_DOWN_TBD", "SW01_SIGNAL_TBD", "SW15_SIGNAL_TBD"),
     ("ALPS_DOWN_TBD", "SW11_SIGNAL_TBD", None),
-    ("ALPS_LEFT_TBD", "SW01_SIGNAL_TBD", "SW15_SIGNAL_TBD"),
     ("ALPS_LEFT_TBD", "SW13_SIGNAL_TBD", None),
-    ("ALPS_RIGHT_TBD", "SW01_SIGNAL_TBD", "SW15_SIGNAL_TBD"),
     ("ALPS_RIGHT_TBD", "SW14_SIGNAL_TBD", None),
     ("ALPS_CENTER", "SW01_SIGNAL_TBD", "SW15_SIGNAL_TBD"),
 )

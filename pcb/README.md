@@ -29,7 +29,8 @@ session were not recovered.
   controller face would be bridged to the hole. Opposite-face pad pairs have
   mirrored placeholder pin nets; no bridge is preconnected or routed.
 - `hawk-alps-review.kicad_pcb` adds a provisional left-only RKJXT1F42001
-  footprint and nine BAV70 dual diodes on the underside. These have assigned
+  footprint and five BAV70 dual-diode packages on the underside (six diodes
+  used). These have assigned
   logical nets but **no tracks**. Neither the Alps nor its diodes are populated
   on the right half.
 
@@ -55,8 +56,11 @@ wrong pin mapping could damage the controller or battery.
 The Alps diode network follows the `Hawk-wireless` keymap: up = Q+X+B,
 down = Q+Z+B, left/previous = Q+C+B, right/next = Q+V+B and
 center = Q+B. Layer 1 uses the same key combinations with the keymap's
-layer-specific actions. Each input passes through its own diode to the
-corresponding normally-open Alps contact and the contact common is ground.
+layer-specific actions. Following the user's sketch, Q and B each connect
+through a diode to PUSH, the four other keys each connect through a diode
+to their respective direction contact, and COM connects to ground. Direction
+contacts are not tied together. This relies on PUSH-COM also closing during
+each directional movement; verify the contact behavior on the actual part.
 The rotary encoder A/B nets are placeholders for P1.01/P1.02 and are not yet
 connected to the controller's extra pads. The two-key center combo is a subset
 of each directional combo; verify ZMK combo priority and 2 ms timing on real
@@ -85,9 +89,9 @@ the socket review; the controller review reports 19 library warnings and 77
 unconnected items. These are deliberately unrouted boards. No
 physical-clearance violations were reported in those checks, which do not
 validate component fit or the final design.
-The Alps review has 29 generated-footprint library warnings and 103 unconnected
-items; no physical-clearance categories were reported. The component bodies,
-case and soldering access are not validated by this DRC.
+The Alps review has 25 generated-footprint library warnings and 91 unconnected
+items; no physical-clearance categories were reported. It is also unrouted;
+component bodies, case and soldering access are not validated by DRC.
 
 To regenerate the reference, install `cadquery-ocp` and `Pillow` in a Python
 environment, then run `python pcb/extract_hawk_geometry.py` followed by
