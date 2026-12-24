@@ -14,6 +14,19 @@ X_FIRST = -18.0265
 ROW_A = 39.271
 ROW_B = 54.511
 
+# Header numbering follows the nice!nano footprint and the Pro Micro aliases
+# in ZMK. SW numbers follow the left overlay's direct-key order.
+PIN_NETS = {
+    1: "SW05_SIGNAL_TBD", 2: "SW04_SIGNAL_TBD", 3: "GND", 4: "GND",
+    5: "SW01_SIGNAL_TBD", 6: "SW07_SIGNAL_TBD", 7: "SW09_SIGNAL_TBD",
+    8: "SW10_SIGNAL_TBD", 9: "SW12_SIGNAL_TBD", 10: "SW14_SIGNAL_TBD",
+    11: "SW11_SIGNAL_TBD", 12: "SW15_SIGNAL_TBD", 13: "SW17_SIGNAL_TBD",
+    14: "SW18_SIGNAL_TBD", 15: "SW16_SIGNAL_TBD", 16: "SW13_SIGNAL_TBD",
+    17: "SW08_SIGNAL_TBD", 18: "SW06_SIGNAL_TBD", 19: "SW02_SIGNAL_TBD",
+    20: "SW03_SIGNAL_TBD", 21: "NANO_VCC_TBD", 22: "NANO_RST_TBD",
+    23: "GND", 24: "NANO_RAW_TBD",
+}
+
 
 def header_hole(footprint, number, x, y, connection=None):
     pad = pcbnew.PAD(footprint)
@@ -38,8 +51,10 @@ def main():
     if board is None or any(fp.GetReference() == "U1" for fp in board.GetFootprints()):
         raise ValueError("Expected the socket review without a controller")
 
-    pins = {number: net(board, f"NANO_PIN_{number:02d}_TBD")
-            for number in range(1, 25)}
+    nets = {item.GetNetname(): item for item in board.GetNetsByName().values()}
+    for name in sorted(set(PIN_NETS.values()) - nets.keys()):
+        nets[name] = net(board, name)
+    pins = {number: nets[name] for number, name in PIN_NETS.items()}
     footprint = pcbnew.FOOTPRINT(board)
     footprint.SetReference("U1")
     footprint.SetValue("nice!nano V2 reversible header - review only")

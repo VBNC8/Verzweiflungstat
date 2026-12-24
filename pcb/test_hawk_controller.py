@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pcbnew
 
-from build_hawk_controller import PITCH, ROW_A, ROW_B, X_FIRST
+from build_hawk_controller import PIN_NETS, PITCH, ROW_A, ROW_B, X_FIRST
 
 
 HERE = Path(__file__).resolve().parent
@@ -61,7 +61,7 @@ class ControllerReviewTest(unittest.TestCase):
                         self.assertAlmostEqual(pcbnew.ToMM(pad.GetPosition().x), x, places=4)
                         bridge_y = y - inward * 1.6 if pin == 10 else y + inward * 1.6
                         self.assertAlmostEqual(pcbnew.ToMM(pad.GetPosition().y), bridge_y, places=4)
-                        self.assertEqual(pad.GetNetname(), f"NANO_PIN_{selected:02d}_TBD")
+                        self.assertEqual(pad.GetNetname(), PIN_NETS[selected])
                         self.assertFalse(pad.IsOnLayer(pcbnew.F_Paste))
                         self.assertFalse(pad.IsOnLayer(pcbnew.B_Paste))
         for label, y, net in (("AUX101", ROW_A + 2.54, "ALPS_ENC_A_TBD"),
@@ -73,6 +73,28 @@ class ControllerReviewTest(unittest.TestCase):
             self.assertAlmostEqual(pcbnew.ToMM(pad.GetPosition().x), X_FIRST - 9 * PITCH, places=4)
             self.assertAlmostEqual(pcbnew.ToMM(pad.GetPosition().y), y, places=4)
         self.assertEqual(len(list(board.GetTracks())), 0)
+
+    def test_header_pin_assignments_match_left_key_gpios(self):
+        overlay = (HERE.parent / "config/boards/shields/hawk/hawk_left.overlay").read_text(
+            encoding="utf-8"
+        )
+        inputs = overlay.split("input-gpios", 1)[1].split(";", 1)[0]
+        gpios = re.findall(
+            r"<&gpio([01])\s+(\d+)\s+\(GPIO_ACTIVE_LOW\s*\|\s*GPIO_PULL_UP\)>",
+            inputs,
+        )
+        # Pin order from the nice!nano physical header / ZMK Pro Micro map.
+        header_gpio = {
+            1: ("0", "6"), 2: ("0", "8"), 5: ("0", "17"),
+            6: ("0", "20"), 7: ("0", "22"), 8: ("0", "24"),
+            9: ("1", "0"), 10: ("0", "11"), 11: ("1", "4"),
+            12: ("1", "6"), 13: ("0", "9"), 14: ("0", "10"),
+            15: ("1", "11"), 16: ("1", "13"), 17: ("1", "15"),
+            18: ("0", "2"), 19: ("0", "29"), 20: ("0", "31"),
+        }
+        for header, gpio in header_gpio.items():
+            with self.subTest(header=header):
+                self.assertEqual(PIN_NETS[header], f"SW{gpios.index(gpio) + 1:02d}_SIGNAL_TBD")
 
 
 if __name__ == "__main__":

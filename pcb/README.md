@@ -27,7 +27,8 @@ session were not recovered.
   adjacent solder-bridge pad on each face, following the reversible approach
   illustrated by the user's Hector36 reference. Only the pad on the populated
   controller face would be bridged to the hole. Opposite-face pad pairs have
-  mirrored placeholder pin nets; no bridge is preconnected or routed. Three
+  mirrored key-signal and provisional power/reset nets; no bridge is
+  preconnected or routed. Three
   additional GPIO holes are for the left-side Alps assembly only. The H10
   bridge pads are moved outside the header row to clear those holes; their
   solderability is not yet verified.
@@ -72,8 +73,12 @@ now mirrors each left key row and thumb row. This assumes the right assembly
 uses the corresponding mirrored physical switches; verify the mapping on the
 assembled board. The prior right GPIO assignments did not match the proposed
 left switch nets, so the changed overlay must not be used on hardware wired
-for those prior assignments. The controller footprint still uses placeholder
-net names and does not yet implement these connections.
+for those prior assignments. Controller bridge-pad nets are assigned to the
+18 switch signals and provisional power/reset nets, but these connections
+are not routed; physical pin numbering and mounting orientation need
+verification before use. Pin assignment was cross-checked against the
+[ZMK Pro Micro GPIO aliases](https://github.com/zmkfirmware/zmk/blob/v0.2.0/app/boards/arm/nice_nano/arduino_pro_micro_pins.dtsi)
+and the [nice!nano header layout](https://github.com/ceoloide/ergogen-footprints/blob/main/mcu_nice_nano.js).
 
 The Alps diode network follows the `Hawk-wireless` keymap: up = Q+X+B,
 down = Q+Z+B, left/previous = Q+C+B, right/next = Q+V+B and
@@ -84,8 +89,9 @@ to their respective direction contact, and COM connects to ground. Direction
 contacts are not tied together. The manufacturer's output chart confirms that
 PUSH-COM closes for all four directions and center; each direction also closes
 its own PUSH contact.
-The rotary encoder A/B nets are assigned to the proposed P1.01/P1.02 holes but
-remain unrouted, as do the diode/key and ground paths. The two-key center combo is a subset
+The rotary encoder A/B nets are assigned to the proposed P1.01/P1.02 holes;
+P1.07 is reserved and unused. All remain unrouted, as do the diode/key and
+ground paths. The two-key center combo is a subset
 of each directional combo; verify ZMK combo priority and 2 ms timing on real
 hardware rather than assuming it will distinguish them reliably.
 
@@ -116,18 +122,22 @@ Socket geometry has only been checked in KiCad, not against physical parts.
 The controller side-select pattern is an unrouted concept, not a verified
 reversible electrical circuit. Reset, power and battery footprints,
 electrical connections and routing still need reconstruction.
+The requested battery connector is JST-PH 2.0 with a selectable - / + / -
+arrangement; the actual receptacle and its ability to accept the two-pin plug
+in both positions are not yet established. Do not assume a standard keyed
+three-position receptacle will accept a two-position plug.
 Confirm the shape and component fit on both halves and perform electrical and
 manufacturing checks before ordering.
 
 KiCad 7 DRC reports 18 missing-library warnings and 53 unconnected items for
-the socket review; the controller review reports 19 library warnings and 77
+the socket review; the controller review reports 19 library warnings and 98
 unconnected items. These are deliberately unrouted boards. No
 physical-clearance violations were reported in those checks, which do not
 validate component fit or the final design.
-The Alps review has 25 generated-footprint library warnings and 93 unconnected
+The Alps review has 25 generated-footprint library warnings and 114 unconnected
 items; no physical-clearance categories were reported. It is also unrouted;
 component bodies, case and soldering access are not validated by DRC.
-The selector review has 26 generated-footprint library warnings and 99
+The selector review has 26 generated-footprint library warnings and 120
 unconnected items, with no physical-clearance categories reported. This is not
 a passing electrical DRC or proof of component-body and case clearance.
 
