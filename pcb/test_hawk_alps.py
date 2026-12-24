@@ -17,13 +17,22 @@ class AlpsReviewTest(unittest.TestCase):
     def test_combo_diodes_and_encoder(self):
         board = pcbnew.LoadBoard(str(HERE / "hawk-alps-review.kicad_pcb"))
         footprints = {fp.GetReference(): fp for fp in board.GetFootprints()}
-        switch = {int(p.GetNumber()): p for p in footprints["JALPS"].Pads()}
+        switch_pads = list(footprints["JALPS"].Pads())
+        switch = {int(p.GetNumber()): p for p in switch_pads if p.GetNumber()}
         for number, (_, _, name) in CONTACTS.items():
             self.assertEqual(switch[number].GetNetname(), name or "")
         self.assertEqual(switch[5].GetNetname(), "ALPS_ENC_B_TBD")
         self.assertEqual(switch[10].GetNetname(), "ALPS_ENC_A_TBD")
         self.assertEqual(switch[7].GetNetname(), "GND")
         self.assertEqual(switch[8].GetNetname(), "GND")
+        holes = [p for p in switch_pads if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH]
+        self.assertEqual(len(holes), 1)
+        hole = holes[0]
+        origin = footprints["JALPS"].GetPosition()
+        self.assertAlmostEqual(pcbnew.ToMM(hole.GetPosition().x - origin.x), -3.8, places=4)
+        self.assertAlmostEqual(pcbnew.ToMM(hole.GetPosition().y - origin.y), 1.5, places=4)
+        self.assertAlmostEqual(pcbnew.ToMM(hole.GetDrillSize().x), 1.2)
+        self.assertEqual(hole.GetNetname(), "")
 
         connections = {}
         self.assertEqual(len([ref for ref in footprints if ref.startswith("DALPS")]), 5)
@@ -33,6 +42,15 @@ class AlpsReviewTest(unittest.TestCase):
             for pad in pads.values():
                 self.assertTrue(pad.IsOnLayer(pcbnew.B_Cu))
                 self.assertFalse(pad.IsOnLayer(pcbnew.F_Cu))
+            marks = [item for item in fp.GraphicalItems()
+                     if isinstance(item, pcbnew.PCB_SHAPE) and item.IsOnLayer(pcbnew.B_SilkS)]
+            self.assertEqual(len(marks), 1)
+            cathode_pad = pads[3].GetPosition()
+            mark = marks[0]
+            self.assertGreater(mark.GetStart().x, cathode_pad.x)
+            self.assertEqual(mark.GetStart().x, mark.GetEnd().x)
+            self.assertLess(mark.GetStart().y, cathode_pad.y)
+            self.assertGreater(mark.GetEnd().y, cathode_pad.y)
             cathode = pads[3].GetNetname()
             for number in (1, 2):
                 anode = pads[number].GetNetname()

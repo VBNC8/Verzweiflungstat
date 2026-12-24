@@ -30,9 +30,11 @@ session were not recovered.
   mirrored placeholder pin nets; no bridge is preconnected or routed.
 - `hawk-alps-review.kicad_pcb` adds a provisional left-only RKJXT1F42001
   footprint and five BAV70 dual-diode packages on the underside (six diodes
-  used). These have assigned
-  logical nets but **no tracks**. Neither the Alps nor its diodes are populated
-  on the right half.
+  used). The underside silkscreen line beside each package marks its common
+  cathode (pad 3); BAV70 packages do not necessarily have a diode-style band,
+  so align the single-pin side with that line. These have assigned logical nets
+  but **no tracks**. Neither the Alps nor its diodes are populated on the right
+  half. The switch's locating pin has a separate 1.2 mm non-plated hole.
 
 The same bare board must support both halves: switches, controller and reset on
 the assembled top; sockets, power, diodes, battery and selector connections on
@@ -70,9 +72,10 @@ The Alps geometry and direction-to-contact mapping are preliminary. The
 reference header numbering and hole coordinates were cross-checked against
 Chris Trotter's [RKJXT breakout](https://github.com/christrotter/rkjxt-mini-breakout)
 (the reference design is described as untested; its schematic states CC BY 4.0).
-Its extra pad 11 is explicitly left unconnected and must be identified from
-the manufacturer drawing and physical part. Confirm the switch orientation,
-which physical movement closes each contact, pin 11, mounting and clearance
+The locating hole matches the 1.2 mm non-plated holes in the repository's
+`gerber/Gerber_Y4.zip` Alps board; the separate reference calls the same
+position pad 11, but it is mechanical here. Confirm the switch orientation,
+which physical movement closes each contact, mounting and clearance
 with the actual case and part before routing. The diode locations are a review
 grid, not verified clearance from the switch terminals or case. Verify BAV70
 polarity against the chosen parts before assembly.

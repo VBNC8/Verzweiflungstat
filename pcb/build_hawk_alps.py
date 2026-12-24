@@ -24,8 +24,9 @@ CONTACTS = {
     8: (-1.5, -7.8, "GND"),
     9: (-7.8, -1.5, "ALPS_RIGHT_TBD"),
     10: (-7.8, 1.5, "ALPS_ENC_A_TBD"),
-    11: (-3.8, 1.5, None),
 }
+
+LOCATING_HOLE = (-3.8, 1.5, 1.2)
 
 # Each BAV70 has two anodes (1, 2) and a common cathode (3). The
 # pull-up key inputs feed the switch contact through the diodes.
@@ -68,13 +69,15 @@ def main():
     x, y, _ = ALPS
     switch = pcbnew.FOOTPRINT(board)
     switch.SetReference("JALPS")
-    switch.SetValue("RKJXT1F42001 - orientation and pad 11 TBD")
+    switch.SetValue("RKJXT1F42001 - orientation TBD")
     switch.Reference().SetVisible(False)
     switch.Value().SetVisible(False)
     switch.SetPosition(vec(x, y))
     for number, (dx, dy, connection) in CONTACTS.items():
         plated_hole(switch, number, x + dx, y + dy,
                     nets[connection] if connection else None)
+    dx, dy, diameter = LOCATING_HOLE
+    add_pad(switch, "", dx, dy, diameter, diameter, "front", drill=diameter)
     board.Add(switch)
 
     for index, (contact, first, second) in enumerate(DIODE_PAIRS, 1):
@@ -110,6 +113,14 @@ def main():
             else:
                 add_pad(footprint, number, dx, dy, 0.9, 0.8, "back",
                         connection=nets[connection])
+        cathode_mark = pcbnew.FP_SHAPE(footprint)
+        cathode_mark.SetShape(pcbnew.SHAPE_T_SEGMENT)
+        cathode_mark.SetStart(vec(px + 1.8, py - 0.55))
+        cathode_mark.SetEnd(vec(px + 1.8, py + 0.55))
+        cathode_mark.SetLocalCoord()
+        cathode_mark.SetWidth(pcbnew.FromMM(0.15))
+        cathode_mark.SetLayer(pcbnew.B_SilkS)
+        footprint.Add(cathode_mark)
         board.Add(footprint)
 
     pcbnew.SaveBoard(str(HERE / "hawk-alps-review.kicad_pcb"), board)
