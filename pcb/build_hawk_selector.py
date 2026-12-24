@@ -17,8 +17,8 @@ PAD_NETS = (
     ("A", "SW06_SIGNAL_TBD"),
     ("D", "SW08_SIGNAL_TBD"),
 )
-PAD_X = -35.4
-FIRST_Y = 19.2 - 2.5 * 2.54
+PAD_X = -60.4
+FIRST_Y = 15.0 - 2.5 * 2.54
 
 
 def main():
@@ -45,7 +45,7 @@ def main():
         text.SetTextThickness(pcbnew.FromMM(0.12))
         text.SetLayer(pcbnew.B_SilkS)
         text.SetMirrored(True)
-        text.SetPosition(vec(PAD_X + 2.6, FIRST_Y + dy))
+        text.SetPosition(vec(PAD_X + 2.2, FIRST_Y + dy))
         text.SetLocalCoord()
         footprint.Add(text)
     board.Add(footprint)

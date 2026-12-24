@@ -54,9 +54,9 @@ class AlpsReviewTest(unittest.TestCase):
                 self.assertFalse(pad.IsOnLayer(pcbnew.F_Cu))
             marks = [item for item in fp.GraphicalItems()
                      if isinstance(item, pcbnew.PCB_SHAPE) and item.IsOnLayer(pcbnew.B_SilkS)]
-            self.assertEqual(len(marks), 1)
+            self.assertEqual(len(marks), 2 if index == 2 else 3)
             cathode_pad = pads[3].GetPosition()
-            mark = marks[0]
+            mark, = (item for item in marks if item.GetStart().x == item.GetEnd().x)
             self.assertGreater(mark.GetStart().x, cathode_pad.x)
             self.assertEqual(mark.GetStart().x, mark.GetEnd().x)
             self.assertLess(mark.GetStart().y, cathode_pad.y)

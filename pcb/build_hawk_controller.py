@@ -15,9 +15,9 @@ ROW_A = 39.271
 ROW_B = 54.511
 
 
-def header_hole(footprint, number, x, y):
+def header_hole(footprint, number, x, y, connection=None):
     pad = pcbnew.PAD(footprint)
-    pad.SetNumber(f"H{number:02d}")
+    pad.SetNumber(number)
     pad.SetShape(pcbnew.PAD_SHAPE_CIRCLE)
     pad.SetSize(vec(1.7526, 1.7526))
     pad.SetAttribute(pcbnew.PAD_ATTRIB_PTH)
@@ -28,6 +28,8 @@ def header_hole(footprint, number, x, y):
     pad.SetLayerSet(layers)
     pad.SetPosition(vec(x, y))
     pad.SetLocalCoord()
+    if connection is not None:
+        pad.SetNet(connection)
     footprint.Add(pad)
 
 
@@ -50,11 +52,22 @@ def main():
         for y, inward, front_pin in ((ROW_A, 1, column + 1),
                                      (ROW_B, -1, 24 - column)):
             back_pin = 25 - front_pin
-            header_hole(footprint, front_pin, x, y)
+            header_hole(footprint, f"H{front_pin:02d}", x, y)
             for side, pin in (("front", front_pin), ("back", back_pin)):
+                bridge_y = y - inward * 1.6 if front_pin in (10, 15) else y + inward * 1.6
                 add_pad(footprint, f"{side[0].upper()}{front_pin:02d}",
-                        x, y + inward * 1.6, 1.0, 1.0, side,
+                        x, bridge_y, 1.0, 1.0, side,
                         connection=pins[pin], paste=False)
+
+    extra_x = X_FIRST - 9 * PITCH
+    for number, y, name in (
+        ("AUX101", ROW_A + 2.54, "ALPS_ENC_A_TBD"),
+        ("AUX102", ROW_A + 5.08, "ALPS_ENC_B_TBD"),
+        ("AUX107", ROW_A + 7.62, "NANO_P1_07_TBD"),
+        ("AUX102R", ROW_B - 5.08, "ALPS_ENC_B_TBD"),
+        ("AUX101R", ROW_B - 2.54, "ALPS_ENC_A_TBD"),
+    ):
+        header_hole(footprint, number, extra_x, y, net(board, name))
 
     board.Add(footprint)
     pcbnew.SaveBoard(str(HERE / "hawk-controller-review.kicad_pcb"), board)

@@ -111,6 +111,9 @@ def panel(left, top, width, height, bounds, *, underside=False, labels=False):
             if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
                 circle(x, y, mm(pad.GetDrillSize().x) / 2, "#fafbfc", "#6f7972")
         if ref.startswith("DALPS") and underside:
+            pos = footprint.GetPosition()
+            x, y = mm(pos.x), mm(pos.y)
+            box((x - 0.65, y - 1.4, x + 0.65, y + 1.4), "#44444a", "#25252a")
             for mark in footprint.GraphicalItems():
                 if isinstance(mark, pcbnew.PCB_SHAPE) and mark.IsOnLayer(pcbnew.B_SilkS):
                     start, end = mark.GetStart(), mark.GetEnd()
@@ -123,8 +126,8 @@ def panel(left, top, width, height, bounds, *, underside=False, labels=False):
         for index, (label, _) in enumerate(PAD_NETS, 1):
             pad = next(p for p in footprints["JSEL"].Pads() if p.GetNumber() == str(index))
             pos = pad.GetPosition()
-            x, y = pt(mm(pos.x) + 1.6, mm(pos.y))
-            d.text((x, y), label, font=small, fill="#4a225f", anchor="lm")
+            x, y = pt(mm(pos.x) + 2.2, mm(pos.y))
+            d.text((x, y), label, font=small, fill="#4a225f", anchor="mm")
     image.paste(canvas, (left, top))
 
 
@@ -137,11 +140,12 @@ panel(30, 138, 900, 1080, (-102, 4, -72, 67))
 panel(980, 138, 900, 1080, (-102, 4, -72, 67), underside=True)
 draw.text((40, 1235), "UNDERSIDE DETAIL - selector wires", font=heading, fill="#192b3e")
 draw.text((655, 1235), "UNDERSIDE DETAIL - Alps / diode pads", font=heading, fill="#192b3e")
-panel(30, 1270, 560, 340, (-45, -25, 10, 28), underside=True, labels=True)
+panel(30, 1270, 560, 340, (-69, -51, 6, 24), underside=True, labels=True)
 panel(645, 1270, 560, 340, (-70, -47, 38, 61), underside=True)
 draw.text((1255, 1270), "Blue: hotswap pads", font=body, fill="#345d84")
 draw.text((1255, 1305), "Purple: selector wire pads", font=body, fill="#733d95")
 draw.text((1255, 1340), "Gold: Alps / diode / header pads", font=body, fill="#835b16")
+draw.text((1255, 1365), "Dark: BAV70 diodes; bar = cathode", font=small, fill="#34343a")
 draw.text((1255, 1385), "Reset and power: markers only", font=body, fill="#344c60")
 draw.text((1255, 1420), "Battery connector: NOT ADDED", font=heading, fill="#a03627")
 draw.text((1255, 1455), "Two-GND polarity selection: pending", font=body, fill="#a03627")

@@ -27,17 +27,20 @@ session were not recovered.
   adjacent solder-bridge pad on each face, following the reversible approach
   illustrated by the user's Hector36 reference. Only the pad on the populated
   controller face would be bridged to the hole. Opposite-face pad pairs have
-  mirrored placeholder pin nets; no bridge is preconnected or routed.
+  mirrored placeholder pin nets; no bridge is preconnected or routed. Three
+  GPIO holes include mirrored P1.01 and P1.02 positions and a shared central
+  P1.07 position. The adjacent H10 and H15 bridge pads are moved outside the
+  header rows to clear those holes; their solderability is not yet verified.
 - `hawk-alps-review.kicad_pcb` adds a provisional left-only RKJXT1F42001
   footprint and five BAV70 dual-diode packages on the underside (six diodes
   used). The underside silkscreen line beside each package marks its common
-  cathode (pad 3); BAV70 packages do not necessarily have a diode-style band,
+  cathode (pad 3), and short lines indicate the package ends; BAV70 packages do not necessarily have a diode-style band,
   so align the single-pin side with that line. These have assigned logical nets
   but **no tracks**. Neither the Alps nor its diodes are populated on the right
   half. The switch's locating pin has a separate 1.2 mm non-plated hole.
 - `hawk-selector-review.kicad_pcb` adds six labeled underside solder pads
   for wires to the separate left-side Bluetooth/USB selector board. Their
-  provisional placement is near the area indicated for the selector wires;
+  provisional placement is in a vertical row between the keys and thumb cluster;
   they are not routed.
 - `hawk-current-review.png` shows the latest board in top and underside
   placement views. The underside is shown through the board, in the same
@@ -56,8 +59,10 @@ socket-hole positions from the supplied STEP model. Check case clearance for
 both configurations.
 
 The user selected nice!nano V2 as the controller reference. The header pin
-numbers are provisional: verify the actual pinout, power, reset and the
-three extra center GPIO pads before assigning electrical functions. Confirm
+numbers and extra-pad assignments are provisional: verify the actual pinout,
+controller orientation, power and reset before routing. The mirrored extra
+holes share logical nets but are not connected by tracks. Reversible electrical
+connectivity has not been designed or verified. Confirm
 that the selected sockets, the controller and the solder bridges are physically
 accessible and fit together on both faces. Bridging both faces or using a
 wrong pin mapping could damage the controller or battery.
@@ -71,8 +76,8 @@ to their respective direction contact, and COM connects to ground. Direction
 contacts are not tied together. The manufacturer's output chart confirms that
 PUSH-COM closes for all four directions and center; each direction also closes
 its own PUSH contact.
-The rotary encoder A/B nets are placeholders for P1.01/P1.02 and are not yet
-connected to the controller's extra pads. The two-key center combo is a subset
+The rotary encoder A/B nets are assigned to the proposed P1.01/P1.02 holes but
+remain unrouted, as do the diode/key and ground paths. The two-key center combo is a subset
 of each directional combo; verify ZMK combo priority and 2 ms timing on real
 hardware rather than assuming it will distinguish them reliably.
 
@@ -107,15 +112,16 @@ Confirm the shape and component fit on both halves and perform electrical and
 manufacturing checks before ordering.
 
 KiCad 7 DRC reports 18 missing-library warnings and 53 unconnected items for
-the socket review; the controller review reports 19 library warnings and 77
+the socket review; the controller review reports 19 library warnings and 79
 unconnected items. These are deliberately unrouted boards. No
 physical-clearance violations were reported in those checks, which do not
 validate component fit or the final design.
-The Alps review has 25 generated-footprint library warnings and 91 unconnected
+The Alps review has 25 generated-footprint library warnings and 95 unconnected
 items; no physical-clearance categories were reported. It is also unrouted;
 component bodies, case and soldering access are not validated by DRC.
-The selector review has 26 generated-footprint library warnings and 97
-unconnected items, with no physical-clearance categories reported.
+The selector review has 26 generated-footprint library warnings and 101
+unconnected items, with no physical-clearance categories reported. This is not
+a passing electrical DRC or proof of component-body and case clearance.
 
 To regenerate the reference, install `cadquery-ocp` and `Pillow` in a Python
 environment, then run `python pcb/extract_hawk_geometry.py` followed by

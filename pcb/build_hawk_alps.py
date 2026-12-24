@@ -64,7 +64,7 @@ def main():
 
     nets = {item.GetNetname(): item for item in board.GetNetsByName().values()}
     for name in ("ALPS_UP_TBD", "ALPS_DOWN_TBD", "ALPS_LEFT_TBD", "ALPS_RIGHT_TBD",
-                 "ALPS_CENTER", "ALPS_ENC_A_TBD", "ALPS_ENC_B_TBD"):
+                 "ALPS_CENTER"):
         nets[name] = net(board, name)
     x, y, _ = ALPS
     switch = pcbnew.FOOTPRINT(board)
@@ -121,6 +121,15 @@ def main():
         cathode_mark.SetWidth(pcbnew.FromMM(0.15))
         cathode_mark.SetLayer(pcbnew.B_SilkS)
         footprint.Add(cathode_mark)
+        for offset in ((1.6,) if index == 2 else (-1.6, 1.6)):
+            body_mark = pcbnew.FP_SHAPE(footprint)
+            body_mark.SetShape(pcbnew.SHAPE_T_SEGMENT)
+            body_mark.SetStart(vec(px - 0.7, py + offset))
+            body_mark.SetEnd(vec(px + 0.7, py + offset))
+            body_mark.SetLocalCoord()
+            body_mark.SetWidth(pcbnew.FromMM(0.12))
+            body_mark.SetLayer(pcbnew.B_SilkS)
+            footprint.Add(body_mark)
         board.Add(footprint)
 
     pcbnew.SaveBoard(str(HERE / "hawk-alps-review.kicad_pcb"), board)

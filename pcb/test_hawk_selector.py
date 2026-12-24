@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Check selector pad functions against the hardware combos."""
 
+import math
 import re
 import unittest
 from pathlib import Path
 
 import pcbnew
+
+from build_hawk_placement import outline
 
 
 HERE = Path(__file__).resolve().parent
@@ -25,6 +28,20 @@ class SelectorReviewTest(unittest.TestCase):
             self.assertTrue(pad.IsOnLayer(pcbnew.B_Cu))
             self.assertFalse(pad.IsOnLayer(pcbnew.F_Cu))
             self.assertFalse(pad.IsOnLayer(pcbnew.B_Paste))
+            self.assertAlmostEqual(pcbnew.ToMM(pad.GetPosition().x), -60.4, places=4)
+            self.assertAlmostEqual(pcbnew.ToMM(pad.GetPosition().y), 8.65 + (index - 1) * 2.54, places=4)
+            x, y = (pcbnew.ToMM(pad.GetPosition().x), pcbnew.ToMM(pad.GetPosition().y))
+            polygon = outline()
+            edges = list(zip(polygon, polygon[1:] + polygon[:1]))
+            inside = False
+            for (ax, ay), (bx, by) in edges:
+                if (ay > y) != (by > y) and x < ax + (bx - ax) * (y - ay) / (by - ay):
+                    inside = not inside
+                dx, dy = bx - ax, by - ay
+                length_squared = dx * dx + dy * dy
+                t = max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / length_squared)) if length_squared else 0
+                self.assertGreaterEqual(math.hypot(x - ax - t * dx, y - ay - t * dy), 1.5)
+            self.assertTrue(inside)
         labels = {item.GetText() for item in fp.GraphicalItems()
                   if isinstance(item, pcbnew.FP_TEXT) and item.IsOnLayer(pcbnew.B_SilkS)
                   and item.IsMirrored()}
