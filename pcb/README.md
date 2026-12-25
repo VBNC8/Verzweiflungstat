@@ -154,6 +154,15 @@ grid, not verified clearance from the switch terminals or case. Verify BAV70
 polarity against the chosen parts before assembly.
 
 Socket geometry has only been checked in KiCad, not against physical parts.
+The selected socket is **Kailh CPG151101S11**. Its two socket holes and
+lands correspond to the published
+[reversible MX footprint](https://github.com/ceoloide/ergogen-footprints/blob/main/switch_mx.js):
+the opposite-face pattern is rotated 180 degrees, and the two switch nets are
+swapped because the switch is non-polarized. The socket holes are 3.05 mm;
+the [Kailh specification](https://www.kailhswitch.com/uploads/15927/files/CPG151101S11-16.pdf)
+uses a 1.6 mm PCB. The center hole is 4.3 mm, larger than the 4.0 mm
+MX reference; switch retention and case fit still need checking with actual
+parts. These comparisons do not verify socket-body or case clearance.
 The controller side-select pattern is an unrouted concept, not a verified
 reversible electrical circuit. The newer power experiment uses a 2-pin JST-PH receptacle (e.g. B2B-PH-K or
 S2B-PH-K-S) installed in either adjacent pair of the three 2.0 mm-pitch holes,
@@ -172,6 +181,12 @@ with the switch on. The 300 mA rating is inadequate for the nice!nano's
 optional approximately 500 mA boost charging mode: **do not enable boost**
 with this switch. Verify expected current, switch rating, polarity and
 battery protection before assembly.
+The selected battery target is one protected, rechargeable 3.7 V LiPo per
+half, 100-500 mAh, with nice!nano boost charging **disabled**. Select a specific
+cell whose datasheet permits the actual charge current and voltage, and verify
+its protection circuit, connector polarity, dimensions and case clearance.
+See the [nice!nano battery guidance](https://nicekeyboards.com/docs/nice-nano/).
+Do not treat the capacity range alone as proof that a particular cell is safe.
 The reset is a provisional 2-pin 6.5 mm-pitch normally-open tactile switch,
 e.g. APEM MJTP1243, between RST and GND, fitted on the assembled top only.
 Physical switch dimensions, connector body and insertion clearance, case
@@ -212,6 +227,8 @@ KiCad board-only DRC on the earlier unfilled routed review, and with each bridge
 simulated in turn, reports only 29 generated-footprint library warnings.
 The experimental battery and switched-RAW traces are as narrow as 0.2 mm;
 review conductor, via and connector current capacity before fabrication.
+Simply widening all of these tracks to 0.25 mm introduces clearance errors;
+improving them requires rerouting, not a blanket width change.
 The filled ground review uses 0.3 mm zone clearance, 0.3 mm thermal gaps and
 spokes, and the board's edge-clearance rules. Controller jumper pad mask
 openings were widened to expose the 0.224 mm copper gaps on both faces.

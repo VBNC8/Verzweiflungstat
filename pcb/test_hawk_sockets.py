@@ -59,6 +59,40 @@ class SocketReviewTest(unittest.TestCase):
         self.assertEqual(outline.HoleCount(0), 10)
         self.assertEqual(len(list(self.board.GetTracks())), 0)
 
+    def test_selected_socket_pattern_on_latest_board(self):
+        board = pcbnew.LoadBoard(str(HERE / "hawk-power-ground-review.kicad_pcb"))
+        footprints = {fp.GetReference(): fp for fp in board.GetFootprints()}
+        # Published Kailh MX socket lands and holes, in the front-side
+        # orientation. The opposite socket is reflected and rotated 180 degrees.
+        lands = {
+            (pcbnew.F_Cu, "1"): (7.085, -2.54),
+            (pcbnew.F_Cu, "2"): (-5.842, -5.08),
+            (pcbnew.B_Cu, "1"): (-5.842, 5.08),
+            (pcbnew.B_Cu, "2"): (7.085, 2.54),
+        }
+        holes = {(-2.54, -5.08), (3.81, -2.54), (-2.54, 5.08), (3.81, 2.54)}
+        for index, (_, x, y, angle) in enumerate(KEYS, 1):
+            fp = footprints[f"SW{index}"]
+            radians = math.radians(angle)
+
+            def local(position):
+                dx = pcbnew.ToMM(position.x) - x
+                dy = pcbnew.ToMM(position.y) - y
+                return (round(dx * math.cos(radians) - dy * math.sin(radians), 3),
+                        round(-dx * math.sin(radians) - dy * math.cos(radians), 3))
+
+            with self.subTest(switch=index):
+                actual_holes = {
+                    local(p.GetPosition()) for p in fp.Pads()
+                    if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH
+                    and abs(pcbnew.ToMM(p.GetDrillSize().x) - 3.05) < 0.001
+                }
+                self.assertEqual(actual_holes, holes)
+                for pad in fp.Pads():
+                    if pad.GetAttribute() == pcbnew.PAD_ATTRIB_SMD:
+                        layer = pcbnew.F_Cu if pad.IsOnLayer(pcbnew.F_Cu) else pcbnew.B_Cu
+                        self.assertEqual(local(pad.GetPosition()), lands[(layer, pad.GetNumber())])
+
 
 if __name__ == "__main__":
     unittest.main()
