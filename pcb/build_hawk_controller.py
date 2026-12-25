@@ -14,8 +14,9 @@ X_FIRST = -18.0265
 ROW_A = 39.271
 ROW_B = 54.511
 
-# Header numbering follows the nice!nano footprint and the Pro Micro aliases
-# in ZMK. SW numbers follow the left overlay's direct-key order.
+# USB is at the X_FIRST end; the controller faces away from the keyboard PCB.
+# Header numbering follows the nice!nano footprint and ZMK Pro Micro aliases.
+# SW numbers follow the left overlay's direct-key order.
 PIN_NETS = {
     1: "SW05_SIGNAL_TBD", 2: "SW04_SIGNAL_TBD", 3: "GND", 4: "GND",
     5: "SW01_SIGNAL_TBD", 6: "SW07_SIGNAL_TBD", 7: "SW09_SIGNAL_TBD",

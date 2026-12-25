@@ -87,6 +87,23 @@ class ControllerReviewTest(unittest.TestCase):
             self.assertAlmostEqual(pcbnew.ToMM(pad.GetPosition().y), y, places=4)
         self.assertEqual(len(list(board.GetTracks())), 0)
 
+    def test_outward_facing_controller_power_selection(self):
+        board = pcbnew.LoadBoard(str(HERE / "hawk-power-ground-review.kicad_pcb"))
+        controller = next(fp for fp in board.GetFootprints() if fp.GetReference() == "U1")
+        pads = {pad.GetNumber(): pad for pad in controller.Pads()}
+        # USB end: P0.06 and RAW in row 1, three GND pins in rows 2-4.
+        for prefix, expected in (
+            ("F", {1: "SW05_SIGNAL_TBD", 2: "SW04_SIGNAL_TBD",
+                   3: "GND", 4: "GND", 21: "NANO_VCC_TBD",
+                   22: "NANO_RST_TBD", 23: "GND", 24: "NANO_RAW_TBD"}),
+            ("B", {1: "NANO_RAW_TBD", 2: "GND", 3: "NANO_RST_TBD",
+                   4: "NANO_VCC_TBD", 21: "GND", 22: "GND",
+                   23: "SW04_SIGNAL_TBD", 24: "SW05_SIGNAL_TBD"}),
+        ):
+            for number, net in expected.items():
+                with self.subTest(side=prefix, hole=number):
+                    self.assertEqual(pads[f"{prefix}{number:02d}"].GetNetname(), net)
+
     def test_header_pin_assignments_match_left_key_gpios(self):
         overlay = (HERE.parent / "config/boards/shields/hawk/hawk_left.overlay").read_text(
             encoding="utf-8"

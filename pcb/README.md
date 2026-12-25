@@ -91,8 +91,12 @@ socket-hole positions from the supplied STEP model. Check case clearance for
 both configurations.
 
 The user selected nice!nano V2 as the controller reference. The header pin
-numbers and extra-pad assignments are provisional: verify the actual pinout,
-controller orientation, power and reset before routing. Only the left-side
+numbers and extra-pad assignments are provisional. On both halves the
+controller's components must face **away** from the keyboard PCB. With USB
+toward the end of the header at X = -18.0265 mm, the right assembly uses the
+F.Cu bridge pads and the left assembly uses B.Cu bridge pads. Verify that
+the actual controller's RAW and GND pins match the selected pads before
+applying power. Only the left-side
 assembly uses the additional GPIO holes; no mirrored extra holes are provided.
 Reversible electrical connectivity and routability have not been verified. Confirm
 that the selected sockets, the controller and the solder bridges are physically
