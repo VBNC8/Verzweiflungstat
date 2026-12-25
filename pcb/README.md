@@ -46,6 +46,8 @@ session were not recovered.
 - `hawk-current-review.png` shows the latest board in top and underside
   placement views for the left assembly. The underside is shown through the
   board, in the same orientation as the top view.
+- The routing previews now show the reversible MX/hotswap solder pads on both
+  PCB faces. Only the face populated on a given assembly should be used.
 - `hawk-routing-experiment.kicad_pcb` and `hawk-routing-experiment.png` show
   an **incomplete, non-fabrication routing experiment** on that placement.
   The existing key, selector, diode, encoder and ground nets have tracks;

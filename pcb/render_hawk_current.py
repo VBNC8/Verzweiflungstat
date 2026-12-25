@@ -122,8 +122,6 @@ def panel(left, top, width, height, bounds, *, underside=False, labels=False):
             if not pad.IsOnLayer(layer):
                 continue
             if ref.startswith("SW"):
-                if not underside:
-                    continue
                 color = "#4a80b2"
             elif ref == "JSEL":
                 color = "#985ac4"
