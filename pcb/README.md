@@ -53,6 +53,8 @@ session were not recovered.
   solder bridges. Reset, power and battery footprints and their wiring are
   missing. This experiment is a layout review, not a finished electrical
   design.
+- `hawk-routing-right-review.png` shows the same routed board as a right
+  assembly. It is not a second board or an additional set of traces.
 
 The same bare board must support both halves: switches, controller and reset on
 the assembled top; sockets, power, diodes, battery and selector connections on
@@ -163,6 +165,10 @@ validate missing footprints or netless controller holes. As a limited check,
 simulating each of the two sets of solder bridges individually also reported
 only those 26 warnings. Freerouting also warned about non-45-degree traces;
 the routing remains an experiment, not a finished production layout.
+The common routing already connects both faces' socket pads and both sets of
+controller bridge pads: for the right assembly, sockets are on B.Cu and the
+controller bridges are selected on F.Cu. The right-only view omits left-only
+components, not their copper and drilled holes in the shared bare board.
 Actual bridge solderability, schematic correctness,
 connector polarity, physical fit and both assemblies remain unverified.
 
@@ -182,7 +188,9 @@ in an environment with both `pcbnew` and `Pillow`.
 
 The saved `hawk-routing-experiment.ses` is the input for
 `python pcb/import_hawk_routing.py pcb/hawk-routing-experiment.ses`; render the
-result with `python pcb/render_hawk_current.py --routing`. For a new routing
+result with `python pcb/render_hawk_current.py --routing`.
+Render the right assembly with `python pcb/render_hawk_current.py --routing --right`.
+For a new routing
 experiment, `python pcb/export_hawk_routing.py <output-directory>` exports
 the placement with temporary mounting-hole and solder-gap keepouts. The saved
 session was generated offline with Freerouting 2.6.0 using those inputs,

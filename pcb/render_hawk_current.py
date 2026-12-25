@@ -17,7 +17,10 @@ from hawk_placement_data import ALPS, CONTROLLER, KEYS, POWER, RESET
 HERE = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--routing", action="store_true", help="show the experimental routed board")
+parser.add_argument("--right", action="store_true", help="show the right assembly")
 args = parser.parse_args()
+if args.right and not args.routing:
+    parser.error("--right requires --routing")
 board_file = "hawk-routing-experiment.kicad_pcb" if args.routing else "hawk-selector-review.kicad_pcb"
 board = pcbnew.LoadBoard(str(HERE / board_file))
 if board is None:
@@ -52,7 +55,7 @@ def panel(left, top, width, height, bounds, *, underside=False, labels=False):
     oy = (height - (maxy - miny) * scale) / 2
 
     def pt(x, y):
-        return ox + (maxx - x) * scale, oy + (y - miny) * scale
+        return ox + ((x - minx) if args.right else (maxx - x)) * scale, oy + (y - miny) * scale
 
     def circle(x, y, radius, fill, border):
         px, py = pt(x, y)
@@ -70,25 +73,30 @@ def panel(left, top, width, height, bounds, *, underside=False, labels=False):
         d.polygon(vertices, fill=color, outline=edge, width=1)
 
     d.polygon([pt(*point) for point in points], fill="#b9dac8", outline="#39785a", width=3)
-    for legend, x, y, angle in KEYS:
+    right_legends = ("P", "O", "I", "U", "Y", "O-umlaut", "L", "K", "J", "H",
+                     "DEL", ".", ",", "M", "N", "BSPC", "SPACE", "RET")
+    for index, (legend, x, y, angle) in enumerate(KEYS):
         box((x - 7, y - 7, x + 7, y + 7), "#d8e8dc", "#92b09b", -angle)
         if not underside:
             px, py = pt(x, y - 5.2)
-            d.text((px, py), legend, font=small, fill="#345843", anchor="mm")
+            d.text((px, py), right_legends[index] if args.right else legend,
+                   font=small, fill="#345843", anchor="mm")
 
     if not underside:
         box(CONTROLLER, "#d0deef", "#55799b")
         x = (CONTROLLER[0] + CONTROLLER[2]) / 2
         y = (CONTROLLER[1] + CONTROLLER[3]) / 2
         d.text(pt(x, y), "CONTROLLER", font=small, fill="#254b70", anchor="mm")
-        circle(ALPS[0], ALPS[1], ALPS[2], "#f4e7c6", "#9d7925")
-        d.text(pt(ALPS[0], ALPS[1]), "ALPS", font=small, fill="#654b14", anchor="mm")
+        if not args.right:
+            circle(ALPS[0], ALPS[1], ALPS[2], "#f4e7c6", "#9d7925")
+            d.text(pt(ALPS[0], ALPS[1]), "ALPS", font=small, fill="#654b14", anchor="mm")
         box(RESET, "#f5b5a7", "#af4b38")
     else:
         box(POWER, "#c8dcf1", "#55799b")
 
     if args.routing:
-        layer = pcbnew.F_Cu if underside else pcbnew.B_Cu
+        layer = (pcbnew.B_Cu if underside else pcbnew.F_Cu) if args.right else (
+            pcbnew.F_Cu if underside else pcbnew.B_Cu)
         trace_color = "#9c60bd" if underside else "#c95c46"
         for track in board.GetTracks():
             if isinstance(track, pcbnew.PCB_VIA) or not track.IsOnLayer(layer):
@@ -109,7 +117,8 @@ def panel(left, top, width, height, bounds, *, underside=False, labels=False):
             if pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
                 circle(x, y, mm(pad.GetDrillSize().x) / 2, "#f8fafb", "#839a8d")
                 continue
-            layer = pcbnew.F_Cu if underside else pcbnew.B_Cu
+            layer = (pcbnew.B_Cu if underside else pcbnew.F_Cu) if args.right else (
+                pcbnew.F_Cu if underside else pcbnew.B_Cu)
             if not pad.IsOnLayer(layer):
                 continue
             if ref.startswith("SW"):
@@ -130,7 +139,7 @@ def panel(left, top, width, height, bounds, *, underside=False, labels=False):
                 d.polygon(vertices, fill=color, outline="#4d554b", width=1)
             if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
                 circle(x, y, mm(pad.GetDrillSize().x) / 2, "#fafbfc", "#6f7972")
-        if ref.startswith("DALPS") and underside:
+        if ref.startswith("DALPS") and underside and not args.right:
             pos = footprint.GetPosition()
             x, y = mm(pos.x), mm(pos.y)
             box((x - 0.65, y - 1.4, x + 0.65, y + 1.4), "#44444a", "#25252a")
@@ -153,22 +162,29 @@ def panel(left, top, width, height, bounds, *, underside=False, labels=False):
 
 draw.text((35, 18), "Hawk PCB - experimental routing review" if args.routing
           else "Hawk PCB - current placement review", font=title, fill="#192b3e")
-draw.text((35, 62), "LEFT assembly (mirrored from RHS). Underside shown through the PCB, aligned with top.",
+draw.text((35, 62), ("RIGHT assembly: underside shown through PCB, aligned with top." if args.right
+                    else "LEFT assembly (mirrored from RHS). Underside shown through the PCB, aligned with top."),
           font=body, fill="#43586b")
-draw.text((40, 100), "LEFT TOP (B.Cu)" if args.routing
+draw.text((40, 100), ("RIGHT TOP (F.Cu)" if args.right else "LEFT TOP (B.Cu)") if args.routing
           else "TOP - switch bodies and controller / Alps markers", font=heading, fill="#192b3e")
-draw.text((990, 100), "LEFT UNDERSIDE (F.Cu)" if args.routing
+draw.text((990, 100), ("RIGHT UNDERSIDE (B.Cu)" if args.right else "LEFT UNDERSIDE (F.Cu)") if args.routing
           else "UNDERSIDE - sockets, selector pads and diodes", font=heading, fill="#192b3e")
 panel(30, 138, 900, 1080, (-102, 4, -72, 67))
 panel(980, 138, 900, 1080, (-102, 4, -72, 67), underside=True)
-draw.text((40, 1235), "UNDERSIDE DETAIL - selector wires", font=heading, fill="#192b3e")
-draw.text((655, 1235), "UNDERSIDE DETAIL - Alps / diode pads", font=heading, fill="#192b3e")
-panel(30, 1270, 560, 340, (-69, -51, 6, 24), underside=True, labels=True)
-panel(645, 1270, 560, 340, (-70, -47, 38, 61), underside=True)
+draw.text((40, 1235), "UNDERSIDE DETAIL - sockets" if args.right
+          else "UNDERSIDE DETAIL - selector wires", font=heading, fill="#192b3e")
+draw.text((655, 1235), "TOP DETAIL - controller bridges" if args.right
+          else "UNDERSIDE DETAIL - Alps / diode pads", font=heading, fill="#192b3e")
+panel(30, 1270, 560, 340, (-69, -51, 6, 24), underside=True, labels=not args.right)
+panel(645, 1270, 560, 340, (-52, -13, 36, 58) if args.right else (-70, -47, 38, 61),
+      underside=not args.right)
 draw.text((1255, 1270), "Blue: hotswap pads", font=body, fill="#345d84")
-draw.text((1255, 1305), "Purple: selector wire pads", font=body, fill="#733d95")
-draw.text((1255, 1340), "Gold: Alps / diode / header pads", font=body, fill="#835b16")
-draw.text((1255, 1365), "Dark: BAV70 diodes; bar = cathode", font=small, fill="#34343a")
+draw.text((1255, 1305), "RHS: no Alps, diodes or selector" if args.right
+          else "Purple: selector wire pads", font=body, fill="#733d95")
+draw.text((1255, 1340), "Gold: header / unused holes" if args.right
+          else "Gold: Alps / diode / header pads", font=body, fill="#835b16")
+draw.text((1255, 1365), "No center headers on RHS" if args.right
+          else "Dark: BAV70 diodes; bar = cathode", font=small, fill="#34343a")
 draw.text((1255, 1385), "Reset and power: markers only", font=body, fill="#344c60")
 draw.text((1255, 1420), "Battery connector: NOT ADDED", font=heading, fill="#a03627")
 draw.text((1255, 1455), "Two-GND polarity selection: pending", font=body, fill="#a03627")
@@ -178,6 +194,7 @@ draw.text((1255, 1535), "Body and case clearance not verified.", font=body, fill
 draw.text((40, 1640), "Provisional: header bridges, power/reset, battery, case fit and hardware verification remain." if args.routing
           else "Provisional placement: mounting, fit, wiring, right-half operation and electrical checks remain.",
           font=body, fill="#8b382b")
-output = "hawk-routing-experiment.png" if args.routing else "hawk-current-review.png"
+output = ("hawk-routing-right-review.png" if args.right else
+          "hawk-routing-experiment.png" if args.routing else "hawk-current-review.png")
 image.save(HERE / output)
 print(f"Created {output} from {board_file}")
