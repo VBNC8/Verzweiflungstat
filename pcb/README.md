@@ -62,6 +62,9 @@ session were not recovered.
   reroutes the existing nets as well. `hawk-power-left-review.png` and
   `hawk-power-right-review.png` show this newer experiment. These are review
   artifacts, not production files.
+- `hawk-power-ground-review.kicad_pcb` is the latest review board: it adds
+  filled GND copper zones on F.Cu and B.Cu to the power-routing experiment.
+  Existing GND tracks remain; disconnected copper islands are removed.
 
 The same bare board must support both halves: switches, controller and reset on
 the assembled top; sockets, power, diodes, battery and selector connections on
@@ -203,6 +206,13 @@ KiCad board-only DRC on that routed review, and with each bridge selection
 simulated in turn, reports only 29 generated-footprint library warnings.
 The experimental battery and switched-RAW traces are as narrow as 0.2 mm;
 review conductor, via and connector current capacity before fabrication.
+The filled ground review uses 0.3 mm zone clearance, 0.3 mm thermal gaps and
+spokes, and the board's edge-clearance rules. Board-only DRC on the filled
+board and on each separately simulated controller-bridge selection reports
+29 generated-footprint library warnings and no other categories. This does
+not verify actual bridge construction, connectivity through the assembled
+controller, case fit or battery safety. Refill the zones in KiCad after any
+board edits and rerun DRC.
 
 To regenerate the reference, install `cadquery-ocp` and `Pillow` in a Python
 environment, then run `python pcb/extract_hawk_geometry.py` followed by
@@ -236,3 +246,5 @@ Render with `python pcb/render_hawk_current.py --routing --power` and add
 `--right` for the other assembly. To generate a fresh routing input, use
 `python pcb/export_hawk_routing.py <output-directory> --board
 pcb/hawk-power-review.kicad_pcb`.
+Then run `python pcb/fill_hawk_ground.py` to generate and fill the latest
+ground-plane review.

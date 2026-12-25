@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Verify the reversible power review and its controller connections."""
 
+import itertools
 import re
 import tempfile
 import unittest
@@ -29,10 +30,24 @@ class PowerReviewTest(unittest.TestCase):
                       if p.GetNumber() and p.IsOnLayer(layer)}
             self.assertEqual(switch, {"1": "", "2": "BAT_POS", "3": "NANO_RAW_TBD"})
 
+    def test_ground_planes_are_filled_and_remove_islands(self):
+        board = pcbnew.LoadBoard(str(HERE / "hawk-power-ground-review.kicad_pcb"))
+        zones = {z.GetLayer(): z for z in board.Zones()}
+        self.assertEqual(set(zones), {pcbnew.F_Cu, pcbnew.B_Cu})
+        for layer, zone in zones.items():
+            with self.subTest(layer=layer):
+                self.assertEqual(zone.GetNetname(), "GND")
+                self.assertTrue(zone.IsFilled())
+                self.assertTrue(zone.HasFilledPolysForLayer(layer))
+                self.assertGreater(zone.GetFilledArea() / 1e12, 100)
+                self.assertEqual(zone.GetIslandRemovalMode(), pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+                self.assertEqual(zone.Outline().HoleCount(0), 10)
+
     def test_both_controller_selections_have_no_electrical_errors(self):
-        for side, layer in (("F", pcbnew.F_Cu), ("B", pcbnew.B_Cu)):
-            with self.subTest(side=side), tempfile.TemporaryDirectory() as directory:
-                board = pcbnew.LoadBoard(str(HERE / "hawk-power-routing.kicad_pcb"))
+        boards = ("hawk-power-routing.kicad_pcb", "hawk-power-ground-review.kicad_pcb")
+        for filename, (side, layer) in itertools.product(boards, (("F", pcbnew.F_Cu), ("B", pcbnew.B_Cu))):
+            with self.subTest(board=filename, side=side), tempfile.TemporaryDirectory() as directory:
+                board = pcbnew.LoadBoard(str(HERE / filename))
                 controller = next(fp for fp in board.GetFootprints() if fp.GetReference() == "U1")
                 pads = {p.GetNumber(): p for p in controller.Pads()}
                 for number in range(1, 25):
@@ -47,6 +62,8 @@ class PowerReviewTest(unittest.TestCase):
                     track.SetNet(bridge.GetNet())
                     board.Add(track)
                 board.SetFileName(str(Path(directory) / "bridged.kicad_pcb"))
+                if list(board.Zones()):
+                    self.assertTrue(pcbnew.ZONE_FILLER(board).Fill(board.Zones()))
                 report = Path(directory) / "drc.txt"
                 pcbnew.WriteDRCReport(board, str(report), pcbnew.EDA_UNITS_MILLIMETRES, True)
                 violations = re.findall(r"^\[([^]]+)\]", report.read_text(), re.MULTILINE)
