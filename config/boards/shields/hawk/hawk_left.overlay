@@ -26,18 +26,10 @@
  *     A   P1.01
  *     B   P1.02
  *
- *   9 special-function switches:
- *     BT / USB — wired in parallel to T (P0.31) + partner key:
- *     BT0     → T (P0.06) + A (P0.02)   → combo T+A fires bt_sel_0
- *     BT1     → T (P0.06) + S (P0.20)   → combo T+S fires bt_sel_1
- *     BT2     → T (P0.06) + D (P1.15)   → combo T+D fires bt_sel_2
- *     USB_OUT → T (P0.06) + F (P0.22)   → combo T+F fires usb_on
- *     5-way nav — wired in parallel to Q (P0.11) + partner key:
- *     Nav Up  → Q (P0.17) + Z (P1.04)   → combo Q+Z fires &kp UP
- *     Nav Dn  → Q (P0.17) + X (P1.00)   → combo Q+X fires &kp DOWN
- *     Nav Lt  → Q (P0.17) + C (P1.13)   → combo Q+C fires &kp LEFT
- *     Nav Rt  → Q (P0.17) + V (P0.11)   → combo Q+V fires &kp RIGHT
- *     Nav OK  → Q (P0.17) + B (P1.06)   → combo Q+B fires &kp RET
+ *   Left-only selector and 5-way switch:
+ *     BT0 = X+G, BT1 = X+S, BT2 = X+A, USB = X+D.
+ *     Up = Q+X+B, down = Q+Z+B, left = Q+C+B, right = Q+V+B,
+ *     center = Q+B. Actions depend on the keymap layer.
  *
  * Key-position map (used in keymap / combos):
  *   Left  keys : 0–17   (18 direct, this half)
