@@ -25,6 +25,7 @@ class ControllerReviewTest(unittest.TestCase):
                 r"<&gpio([01])\s+(\d+)\s+\(GPIO_ACTIVE_LOW\s*\|\s*GPIO_PULL_UP\)>",
                 inputs,
             )
+            self.assertEqual(len(re.findall(r"<\s*&gpio[01]\b[^>]*>", inputs)), 18, side)
             self.assertEqual(len(gpios), 18, side)
             self.assertEqual(len(set(gpios)), 18, side)
             gpio_lists.append(gpios)
@@ -37,6 +38,18 @@ class ControllerReviewTest(unittest.TestCase):
                 self.assertEqual(left[index], right[mirrored])
         self.assertNotIn(("1", "1"), left)
         self.assertNotIn(("1", "2"), left)
+
+    def test_peripheral_transform_offsets_right_inputs(self):
+        shield = HERE.parent / "config/boards/shields/hawk"
+        common = (shield / "hawk.dtsi").read_text(encoding="utf-8")
+        for side in ("left", "right"):
+            overlay = (shield / f"hawk_{side}.overlay").read_text(encoding="utf-8")
+            self.assertIn('#include "hawk.dtsi"', overlay)
+        self.assertIn("zmk,matrix-transform = &default_transform;", common)
+        positions = [int(value) for value in re.findall(r"RC\(0,\s*(\d+)\)", common)]
+        self.assertEqual(positions, list(range(36)))
+        right = (shield / "hawk_right.overlay").read_text(encoding="utf-8")
+        self.assertRegex(right, r"&default_transform\s*\{\s*col-offset\s*=\s*<18>\s*;")
 
     def test_header_and_mirrored_select_pads(self):
         board = pcbnew.LoadBoard(str(HERE / "hawk-controller-review.kicad_pcb"))

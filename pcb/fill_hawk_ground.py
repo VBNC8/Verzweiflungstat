@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pcbnew
 
+from build_hawk_controller import JUMPER_MASK_MARGIN_MM
+
 
 HERE = Path(__file__).resolve().parent
 
@@ -16,6 +18,13 @@ def main():
     ground = board.FindNet("GND")
     if ground is None:
         raise ValueError("Board has no GND net")
+    controller = next(fp for fp in board.GetFootprints() if fp.GetReference() == "U1")
+    pads = {pad.GetNumber(): pad for pad in controller.Pads()}
+    for number in range(1, 25):
+        for prefix in ("H", "F", "B"):
+            pads[f"{prefix}{number:02d}"].SetLocalSolderMaskMargin(
+                pcbnew.FromMM(JUMPER_MASK_MARGIN_MM)
+            )
     outline = pcbnew.SHAPE_POLY_SET()
     if not board.GetBoardPolygonOutlines(outline) or outline.OutlineCount() != 1:
         raise ValueError("Expected one valid board outline")

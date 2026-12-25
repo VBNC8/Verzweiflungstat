@@ -26,6 +26,7 @@ PIN_NETS = {
     20: "SW03_SIGNAL_TBD", 21: "NANO_VCC_TBD", 22: "NANO_RST_TBD",
     23: "GND", 24: "NANO_RAW_TBD",
 }
+JUMPER_MASK_MARGIN_MM = 0.13
 
 
 def header_hole(footprint, number, x, y, connection=None):
@@ -68,11 +69,16 @@ def main():
                                      (ROW_B, -1, 24 - column)):
             back_pin = 25 - front_pin
             header_hole(footprint, f"H{front_pin:02d}", x, y)
+            hole = next(p for p in footprint.Pads() if p.GetNumber() == f"H{front_pin:02d}")
+            hole.SetLocalSolderMaskMargin(pcbnew.FromMM(JUMPER_MASK_MARGIN_MM))
             for side, pin in (("front", front_pin), ("back", back_pin)):
                 bridge_y = y - inward * 1.6 if front_pin == 15 else y + inward * 1.6
                 add_pad(footprint, f"{side[0].upper()}{front_pin:02d}",
                         x, bridge_y, 1.0, 1.0, side,
                         connection=pins[pin], paste=False)
+                bridge = next(p for p in footprint.Pads()
+                              if p.GetNumber() == f"{side[0].upper()}{front_pin:02d}")
+                bridge.SetLocalSolderMaskMargin(pcbnew.FromMM(JUMPER_MASK_MARGIN_MM))
 
     extra_x = X_FIRST - 9 * PITCH
     for number, y, name in (

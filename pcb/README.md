@@ -64,7 +64,9 @@ session were not recovered.
   artifacts, not production files.
 - `hawk-power-ground-review.kicad_pcb` is the latest review board: it adds
   filled GND copper zones on F.Cu and B.Cu to the power-routing experiment.
-  Existing GND tracks remain; disconnected copper islands are removed.
+  Existing GND tracks remain; disconnected copper islands are removed. It
+  also has the widened controller jumper mask openings described below;
+  the earlier routed review boards do not.
 
 The same bare board must support both halves: switches, controller and reset on
 the assembled top; sockets, power, diodes, battery and selector connections on
@@ -202,17 +204,27 @@ The newer power-routing review is separate from that earlier experiment.
 Its controller bridge holes are still deliberately netless; passing board-only
 checks does not verify the power circuit, actual switch operation, current
 capacity or physical fit.
-KiCad board-only DRC on that routed review, and with each bridge selection
+KiCad board-only DRC on the earlier unfilled routed review, and with each bridge selection
 simulated in turn, reports only 29 generated-footprint library warnings.
 The experimental battery and switched-RAW traces are as narrow as 0.2 mm;
 review conductor, via and connector current capacity before fabrication.
 The filled ground review uses 0.3 mm zone clearance, 0.3 mm thermal gaps and
-spokes, and the board's edge-clearance rules. Board-only DRC on the filled
-board and on each separately simulated controller-bridge selection reports
-29 generated-footprint library warnings and no other categories. This does
-not verify actual bridge construction, connectivity through the assembled
-controller, case fit or battery safety. Refill the zones in KiCad after any
-board edits and rerun DRC.
+spokes, and the board's edge-clearance rules. Controller jumper pad mask
+openings were widened to expose the 0.224 mm copper gaps on both faces.
+The bare filled board therefore reports 48 intentional `solder_mask_bridge`
+DRC errors (24 per face) in addition to 29 generated-footprint library
+warnings. With one complete side of bridges simulated, 24 mask-bridge errors
+remain for the unselected side. Do not ignore other mask-bridge errors or
+globally disable this check. Assembly must bridge **only the controller's
+populated face**, leaving the other face open; verify each connection and
+short with a meter. The openings and physical soldering must still be checked
+with the actual header and PCB fabrication process. These checks do not
+verify controller orientation, case fit or battery safety. Refill the zones
+in KiCad after any board edits and rerun DRC.
+
+The firmware now uses 18 real GPIO inputs per half and a right-side matrix
+transform offset of 18. The configuration tracks ZMK `main`; neither a
+successful firmware build nor key behavior on hardware has been verified.
 
 To regenerate the reference, install `cadquery-ocp` and `Pillow` in a Python
 environment, then run `python pcb/extract_hawk_geometry.py` followed by

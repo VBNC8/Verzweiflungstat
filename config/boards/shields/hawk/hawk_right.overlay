@@ -1,7 +1,7 @@
 /*
  * Right half overlay — Hawk nrf52840
  *
- * This PCB is reversible: the right half is the same board flipped 180°.
+ * This PCB is reversible: the right half is the same board turned over.
  * The columns are therefore mirrored relative to the left overlay.
  * Each row's GPIO list runs innermost (toward centre) → outermost.
  *
@@ -16,9 +16,14 @@
  *   Key 16  P0.09  D10  (right thumb mid / SPACE)
  *   Key 17  P1.11  D14  (right thumb outer / BSPC)
  *
- * Positions 0–17 on the peripheral are transmitted to the central
- * and mapped to keymap positions 18–35 (central offset = 18).
+ * The peripheral transform maps its 18 inputs to positions 18–35.
  */
+
+#include "hawk.dtsi"
+
+&default_transform {
+    col-offset = <18>;
+};
 
 / {
     chosen {
@@ -30,12 +35,7 @@
         wakeup-source;
         input-gpios
             /* top row — innermost (Y) → outermost (P) */
-            = <&gpio0 0 0>, <&gpio0 0 0>, <&gpio0 0 0>, <&gpio0 0 0>, <&gpio0 0 0>, 
-            <&gpio0 0 0>, <&gpio0 0 0>, <&gpio0 0 0>, <&gpio0 0 0>, <&gpio0 0 0>, 
-            <&gpio0 0 0>, <&gpio0 0 0>, <&gpio0 0 0>, <&gpio0 0 0>, <&gpio0 0 0>, 
-            <&gpio0 0 0>, <&gpio0 0 0>, <&gpio0 0 0>
-
-            , <&gpio0  6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>   /* key  0  P0.06  Y */
+            = <&gpio0  6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>   /* key  0  P0.06  Y */
             , <&gpio0  8 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>   /* key  1  P0.08  U */
             , <&gpio0 31 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>   /* key  2  P0.31  I */
             , <&gpio0 29 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>   /* key  3  P0.29  O */
