@@ -18,10 +18,12 @@ HERE = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--routing", action="store_true", help="show the experimental routed board")
 parser.add_argument("--right", action="store_true", help="show the right assembly")
+parser.add_argument("--power", action="store_true", help="show power-routing experiment")
 args = parser.parse_args()
-if args.right and not args.routing:
-    parser.error("--right requires --routing")
-board_file = "hawk-routing-experiment.kicad_pcb" if args.routing else "hawk-selector-review.kicad_pcb"
+if (args.right or args.power) and not args.routing:
+    parser.error("--right and --power require --routing")
+board_file = ("hawk-power-routing.kicad_pcb" if args.power else
+              "hawk-routing-experiment.kicad_pcb" if args.routing else "hawk-selector-review.kicad_pcb")
 board = pcbnew.LoadBoard(str(HERE / board_file))
 if board is None:
     raise ValueError("Cannot load selector review board")
@@ -90,9 +92,11 @@ def panel(left, top, width, height, bounds, *, underside=False, labels=False):
         if not args.right:
             circle(ALPS[0], ALPS[1], ALPS[2], "#f4e7c6", "#9d7925")
             d.text(pt(ALPS[0], ALPS[1]), "ALPS", font=small, fill="#654b14", anchor="mm")
-        box(RESET, "#f5b5a7", "#af4b38")
+        if not args.power:
+            box(RESET, "#f5b5a7", "#af4b38")
     else:
-        box(POWER, "#c8dcf1", "#55799b")
+        if not args.power:
+            box(POWER, "#c8dcf1", "#55799b")
 
     if args.routing:
         layer = (pcbnew.B_Cu if underside else pcbnew.F_Cu) if args.right else (
@@ -127,6 +131,8 @@ def panel(left, top, width, height, bounds, *, underside=False, labels=False):
                 color = "#985ac4"
             elif ref.startswith("DALPS"):
                 color = "#e3a73e"
+            elif ref in ("SPWR", "SRESET", "JBAT"):
+                color = "#e29c5c"
             else:
                 color = "#bc8743"
             polygon = pad.GetEffectivePolygon()
@@ -149,12 +155,25 @@ def panel(left, top, width, height, bounds, *, underside=False, labels=False):
 
     for x, y in holes:
         circle(x, y, 2.5, "white", "#3a4850")
+    if args.power and maxx - minx > 50:
+        refs = (("JBAT", "BAT"), ("SPWR", "PWR")) if underside else (("SRESET", "RESET"),)
+        for ref, label in refs:
+            pos = footprints[ref].GetPosition()
+            d.text(pt(mm(pos.x), mm(pos.y) - 2.3), label, font=small,
+                   fill="#9c3d1a", anchor="mm")
     if labels and underside:
         for index, (label, _) in enumerate(PAD_NETS, 1):
             pad = next(p for p in footprints["JSEL"].Pads() if p.GetNumber() == str(index))
             pos = pad.GetPosition()
             x, y = pt(mm(pos.x) + 2.2, mm(pos.y))
             d.text((x, y), label, font=small, fill="#4a225f", anchor="mm")
+    if args.power and underside and maxx - minx < 15:
+        for pad in footprints["JBAT"].Pads():
+            pos = pad.GetPosition()
+            x, y = mm(pos.x), mm(pos.y)
+            if minx < x < maxx and miny < y < maxy:
+                d.text(pt(x, y - 1.8), "+" if pad.GetNumber() == "2" else "-",
+                       font=small, fill="#a03627", anchor="mm")
     image.paste(canvas, (left, top))
 
 
@@ -169,13 +188,17 @@ draw.text((990, 100), ("RIGHT UNDERSIDE (B.Cu)" if args.right else "LEFT UNDERSI
           else "UNDERSIDE - sockets, selector pads and diodes", font=heading, fill="#192b3e")
 panel(30, 138, 900, 1080, (-102, 4, -72, 67))
 panel(980, 138, 900, 1080, (-102, 4, -72, 67), underside=True)
-draw.text((40, 1235), "UNDERSIDE DETAIL - sockets" if args.right
-          else "UNDERSIDE DETAIL - selector wires", font=heading, fill="#192b3e")
-draw.text((655, 1235), "TOP DETAIL - controller bridges" if args.right
-          else "UNDERSIDE DETAIL - Alps / diode pads", font=heading, fill="#192b3e")
-panel(30, 1270, 560, 340, (-69, -51, 6, 24), underside=True, labels=not args.right)
-panel(645, 1270, 560, 340, (-52, -13, 36, 58) if args.right else (-70, -47, 38, 61),
-      underside=not args.right)
+draw.text((40, 1235), "UNDERSIDE DETAIL - battery (- / + / -)" if args.power else
+          "UNDERSIDE DETAIL - sockets" if args.right else "UNDERSIDE DETAIL - selector wires",
+          font=heading, fill="#192b3e")
+draw.text((655, 1235), "UNDERSIDE DETAIL - power switch" if args.power else
+          "TOP DETAIL - controller bridges" if args.right else "UNDERSIDE DETAIL - Alps / diode pads",
+          font=heading, fill="#192b3e")
+panel(30, 1270, 560, 340, (-73, -60, 20, 32) if args.power else (-69, -51, 6, 24),
+      underside=True, labels=not args.right and not args.power)
+panel(645, 1270, 560, 340, (-17, -8, 41, 53) if args.power else
+      (-52, -13, 36, 58) if args.right else (-70, -47, 38, 61),
+      underside=True if args.power else not args.right)
 draw.text((1255, 1270), "Blue: hotswap pads", font=body, fill="#345d84")
 draw.text((1255, 1305), "RHS: no Alps, diodes or selector" if args.right
           else "Purple: selector wire pads", font=body, fill="#733d95")
@@ -183,16 +206,20 @@ draw.text((1255, 1340), "Gold: header / unused holes" if args.right
           else "Gold: Alps / diode / header pads", font=body, fill="#835b16")
 draw.text((1255, 1365), "No center headers on RHS" if args.right
           else "Dark: BAV70 diodes; bar = cathode", font=small, fill="#34343a")
-draw.text((1255, 1385), "Reset and power: markers only", font=body, fill="#344c60")
-draw.text((1255, 1420), "Battery connector: NOT ADDED", font=heading, fill="#a03627")
-draw.text((1255, 1455), "Two-GND polarity selection: pending", font=body, fill="#a03627")
+draw.text((1255, 1385), "Orange: battery, reset, switch pads" if args.power
+          else "Reset and power: markers only", font=body, fill="#344c60")
+draw.text((1255, 1420), "2-pin connector: choose hole pair" if args.power
+          else "Battery connector: NOT ADDED", font=heading, fill="#a03627")
+draw.text((1255, 1455), "Verify + to center before soldering" if args.power
+          else "Two-GND polarity selection: pending", font=body, fill="#a03627")
 draw.text((1255, 1500), "Experimental traces - NOT FINISHED" if args.routing
           else "No traces. Not fabrication-ready.", font=heading, fill="#a03627")
 draw.text((1255, 1535), "Body and case clearance not verified.", font=body, fill="#a03627")
 draw.text((40, 1640), "Provisional: header bridges, power/reset, battery, case fit and hardware verification remain." if args.routing
           else "Provisional placement: mounting, fit, wiring, right-half operation and electrical checks remain.",
           font=body, fill="#8b382b")
-output = ("hawk-routing-right-review.png" if args.right else
+output = (("hawk-power-right-review.png" if args.right else "hawk-power-left-review.png") if args.power else
+          "hawk-routing-right-review.png" if args.right else
           "hawk-routing-experiment.png" if args.routing else "hawk-current-review.png")
 image.save(HERE / output)
 print(f"Created {output} from {board_file}")

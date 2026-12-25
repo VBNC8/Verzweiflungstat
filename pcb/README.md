@@ -57,6 +57,11 @@ session were not recovered.
   design.
 - `hawk-routing-right-review.png` shows the same routed board as a right
   assembly. It is not a second board or an additional set of traces.
+- `hawk-power-review.kicad_pcb` and `hawk-power-routing.kicad_pcb` add
+  provisional reversible battery, power and reset footprints; the latter
+  reroutes the existing nets as well. `hawk-power-left-review.png` and
+  `hawk-power-right-review.png` show this newer experiment. These are review
+  artifacts, not production files.
 
 The same bare board must support both halves: switches, controller and reset on
 the assembled top; sockets, power, diodes, battery and selector connections on
@@ -141,12 +146,28 @@ polarity against the chosen parts before assembly.
 
 Socket geometry has only been checked in KiCad, not against physical parts.
 The controller side-select pattern is an unrouted concept, not a verified
-reversible electrical circuit. Reset, power and battery footprints,
-electrical connections and routing still need reconstruction.
-The requested battery connector is JST-PH 2.0 with a selectable - / + / -
-arrangement; the actual receptacle and its ability to accept the two-pin plug
-in both positions are not yet established. Do not assume a standard keyed
-three-position receptacle will accept a two-position plug.
+reversible electrical circuit. The newer power experiment uses a 2-pin JST-PH receptacle (e.g. B2B-PH-K or
+S2B-PH-K-S) installed in either adjacent pair of the three 2.0 mm-pitch holes,
+marked - / + / -. The **two-pin receptacle itself** is soldered in the
+appropriate position; it is not a three-pin receptacle accepting the plug in
+two positions. Check the actual battery polarity with a meter before
+soldering the connector: positive must reach the middle hole. Install only
+one socket per half, and recheck polarity before connecting a cell.
+
+The provisional power switch is C&K/Littelfuse PCM12SMTR, SPDT, 0.3 A at
+6 V DC. Its common connects to battery positive, and one throw connects to the
+controller RAW/B+ net; the other is unconnected. A switch is fitted on the
+assembled underside only. Off disconnects the battery from the controller and
+its charger; USB may still power the controller, and the battery charges only
+with the switch on. The 300 mA rating is inadequate for the nice!nano's
+optional approximately 500 mA boost charging mode: **do not enable boost**
+with this switch. Verify expected current, switch rating, polarity and
+battery protection before assembly.
+The reset is a provisional 2-pin 6.5 mm-pitch normally-open tactile switch,
+e.g. APEM MJTP1243, between RST and GND, fitted on the assembled top only.
+Physical switch dimensions, connector body and insertion clearance, case
+fit, switch actuation, solder access, controller orientation and polarity
+still need verification against actual parts on both halves.
 Confirm the shape and component fit on both halves and perform electrical and
 manufacturing checks before ordering.
 
@@ -174,6 +195,15 @@ components, not their copper and drilled holes in the shared bare board.
 Actual bridge solderability, schematic correctness,
 connector polarity, physical fit and both assemblies remain unverified.
 
+The newer power-routing review is separate from that earlier experiment.
+Its controller bridge holes are still deliberately netless; passing board-only
+checks does not verify the power circuit, actual switch operation, current
+capacity or physical fit.
+KiCad board-only DRC on that routed review, and with each bridge selection
+simulated in turn, reports only 29 generated-footprint library warnings.
+The experimental battery and switched-RAW traces are as narrow as 0.2 mm;
+review conductor, via and connector current capacity before fabrication.
+
 To regenerate the reference, install `cadquery-ocp` and `Pillow` in a Python
 environment, then run `python pcb/extract_hawk_geometry.py` followed by
 `python pcb/render_hawk_reference.py` from the repository root. Run
@@ -198,3 +228,11 @@ the placement with temporary mounting-hole and solder-gap keepouts. The saved
 session was generated offline with Freerouting 2.6.0 using those inputs,
 20 maximum passes and optimization disabled.
 Rerouting is not a substitute for checking the resulting board in KiCad.
+
+To rebuild the newer power review, run `python pcb/build_hawk_power.py`, then
+`python pcb/import_hawk_routing.py pcb/hawk-power-routing.ses --board
+pcb/hawk-power-review.kicad_pcb --output pcb/hawk-power-routing.kicad_pcb`.
+Render with `python pcb/render_hawk_current.py --routing --power` and add
+`--right` for the other assembly. To generate a fresh routing input, use
+`python pcb/export_hawk_routing.py <output-directory> --board
+pcb/hawk-power-review.kicad_pcb`.

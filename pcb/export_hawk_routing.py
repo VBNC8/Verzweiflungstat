@@ -33,10 +33,11 @@ def keepout(board, points, layer):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output_dir", type=Path)
+    parser.add_argument("--board", type=Path, default=HERE / "hawk-selector-review.kicad_pcb")
     args = parser.parse_args()
     if not args.output_dir.is_dir():
         raise ValueError(f"Output directory does not exist: {args.output_dir}")
-    board = pcbnew.LoadBoard(str(HERE / "hawk-selector-review.kicad_pcb"))
+    board = pcbnew.LoadBoard(str(args.board))
     controller = next(fp for fp in board.GetFootprints() if fp.GetReference() == "U1")
     pads = {pad.GetNumber(): pad for pad in controller.Pads()}
     for number in range(1, 25):

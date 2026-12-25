@@ -45,6 +45,8 @@ def child(parent, name):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("session", type=Path)
+    parser.add_argument("--board", type=Path, default=HERE / "hawk-selector-review.kicad_pcb")
+    parser.add_argument("--output", type=Path, default=HERE / "hawk-routing-experiment.kicad_pcb")
     args = parser.parse_args()
     session = parse(args.session.read_text(encoding="utf-8"))
     routes = child(session, "routes")
@@ -57,7 +59,7 @@ def main():
     if padstack[1] != "Via[0-1]_600:300_um":
         raise ValueError(f"Unsupported via: {padstack[1]}")
 
-    board = pcbnew.LoadBoard(str(HERE / "hawk-selector-review.kicad_pcb"))
+    board = pcbnew.LoadBoard(str(args.board))
     nets = {item.GetNetname(): item for item in board.GetNetsByName().values()}
     layers = {"F.Cu": pcbnew.F_Cu, "B.Cu": pcbnew.B_Cu}
 
@@ -98,9 +100,8 @@ def main():
             else:
                 raise ValueError(f"Unsupported routing item: {item[:2]}")
 
-    output = HERE / "hawk-routing-experiment.kicad_pcb"
-    pcbnew.SaveBoard(str(output), board)
-    print(f"Imported {segment_count} track segments and {via_count} vias into {output}")
+    pcbnew.SaveBoard(str(args.output), board)
+    print(f"Imported {segment_count} track segments and {via_count} vias into {args.output}")
 
 
 if __name__ == "__main__":
