@@ -4,6 +4,51 @@ These are mechanical references for rebuilding the left Hawk PCB, not a
 finished PCB or fabrication files. The original editable board and routing
 session were not recovered.
 
+## Handoff: 25 December 2026
+
+The recovery branch is `copilot/hawk-pcb-reconstruction`. Open
+[`hawk-power-ground-review.kicad_pcb`](hawk-power-ground-review.kicad_pcb)
+for the latest routed, filled review; earlier boards and PNGs are historical
+reviews, not necessarily representations of its latest jumper mask openings.
+**Do not manufacture this design yet.**
+
+Agreed design: one reversible bare board for both halves, with F.Cu-up as the
+right top and B.Cu-up as the left top. The nice!nano V2 components face away
+from the keyboard PCB on both sides. Populate the Alps, its diodes, the
+separate selector connections and the three center controller headers on the
+left only. Bridge only the populated controller face. The selected MX socket
+is Kailh CPG151101S11. Each half uses a protected 3.7 V LiPo in the 100-500 mAh
+range; leave the nice!nano boost charging jumper open. The JST-PH receptacle
+has two pins and is fitted into either adjacent pair of the three PCB holes
+marked `- / + / -`. Exact battery and connector polarity must be verified.
+Firmware changes are permitted to suit the PCB.
+
+To resume:
+
+1. Establish and review a complete source schematic and both assembly net
+   mappings, including power, controller face selection, Alps and selector.
+   The netless plated controller holes make bare-board DRC insufficient.
+2. Resolve the 0.2 mm battery/RAW routes and validate trace, via, switch,
+   connector and cell ratings for actual operating and charging conditions.
+   A blanket widening to 0.25 mm produced clearance violations. Confirm the
+   selected cell's charge limits, protection, polarity and physical fit.
+3. Check both assemblies against actual parts and case, including socket
+   bodies, 4.3 mm switch center holes, controller/center-pad orientation,
+   jumper solderability, switch and reset access, and battery clearance.
+4. Refill copper and run electrical and manufacturing checks after edits.
+   The last bare-board KiCad 7 report had 48 intentional controller
+   `solder_mask_bridge` errors and 29 generated-footprint library warnings;
+   investigate all findings and do not suppress mask checks globally.
+5. Build and verify both firmware halves and their key/selector/Alps behavior.
+   ZMK tracks `main`; the latest GitHub Actions runs ended `action_required`
+   without a verified build. Inspect GitHub Actions for the required action.
+
+The last full PCB test run passed 18 tests; it does not establish hardware
+fit, battery safety or fabrication readiness. The regeneration commands and
+more detailed limitations are below.
+
+## Review artifacts
+
 - `hawk-current-state-recovered.png` is the last recovered placement preview.
   It shows the later thumb-socket rotation, reset position and power switch.
 - `hawk-step-lower-outline-reference.dxf` approximates the STEP lower-face
@@ -109,8 +154,8 @@ uses the corresponding mirrored physical switches; verify the mapping on the
 assembled board. The prior right GPIO assignments did not match the proposed
 left switch nets, so the changed overlay must not be used on hardware wired
 for those prior assignments. Controller bridge-pad nets are assigned to the
-18 switch signals and provisional power/reset nets, but these connections
-are not routed; physical pin numbering and mounting orientation need
+18 switch signals and provisional power/reset nets. They are routed in the
+newer power and ground review boards, but physical pin numbering and mounting orientation need
 verification before use. Pin assignment was cross-checked against the
 [ZMK Pro Micro GPIO aliases](https://github.com/zmkfirmware/zmk/blob/v0.2.0/app/boards/arm/nice_nano/arduino_pro_micro_pins.dtsi)
 and the [nice!nano header layout](https://github.com/ceoloide/ergogen-footprints/blob/main/mcu_nice_nano.js).
@@ -163,8 +208,8 @@ the [Kailh specification](https://www.kailhswitch.com/uploads/15927/files/CPG151
 uses a 1.6 mm PCB. The center hole is 4.3 mm, larger than the 4.0 mm
 MX reference; switch retention and case fit still need checking with actual
 parts. These comparisons do not verify socket-body or case clearance.
-The controller side-select pattern is an unrouted concept, not a verified
-reversible electrical circuit. The newer power experiment uses a 2-pin JST-PH receptacle (e.g. B2B-PH-K or
+The controller side-select pattern is not a verified reversible electrical
+circuit. The newer power experiment uses a 2-pin JST-PH receptacle (e.g. B2B-PH-K or
 S2B-PH-K-S) installed in either adjacent pair of the three 2.0 mm-pitch holes,
 marked - / + / -. The **two-pin receptacle itself** is soldered in the
 appropriate position; it is not a three-pin receptacle accepting the plug in
@@ -195,9 +240,9 @@ still need verification against actual parts on both halves.
 Confirm the shape and component fit on both halves and perform electrical and
 manufacturing checks before ordering.
 
-KiCad 7 DRC reports 18 missing-library warnings and 53 unconnected items for
-the socket review; the controller review reports 19 library warnings and 98
-unconnected items. These are deliberately unrouted boards. No
+KiCad 7 DRC reported 18 missing-library warnings and 53 unconnected items for
+the socket review; the controller review before its mask changes reported 19
+library warnings and 98 unconnected items. These are deliberately unrouted boards. No
 physical-clearance violations were reported in those checks, which do not
 validate component fit or the final design.
 The Alps review has 25 generated-footprint library warnings and 114 unconnected
